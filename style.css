@@ -57,3 +57,4 @@ section{padding-top:38px}
 .js .pick [data-c].on{display:table-cell}
 th,td{padding-inline:4px}
 }
+.flat{table-layout:fixed}
