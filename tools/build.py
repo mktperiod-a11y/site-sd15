@@ -70,11 +70,6 @@ def detail(v):
     """업체 하나의 모든 금액과 조건. app.js가 창으로 띄운다"""
     names = dict(COLS)
     out = ""
-    for g in groups:
-        for r in (r for r in g["rows"] if r["vendor"] == v["id"]):
-            tr = "".join(f'<tr><th scope="row">{t}{plus(r, c)}</th><td>{won(r[c])}</td><td>{big(vat(r[c]), "원")}</td></tr>' for c, t in names.items() if c in r)
-            opt = f' <small>{h(r["option"])}</small>' if r.get("option") else ""
-            out += f'<h4>{h(g["name"])}{opt}</h4><table><thead><tr><th scope="col">기간</th><th scope="col">표시가</th><th scope="col">결제액</th></tr></thead><tbody>{tr}</tbody></table>'
     for r in (r for r in D["cash"]["rows"] if r["vendor"] == v["id"]):
         tr = ""
         for a in (a for a in D["cash"]["amounts"] if a <= D["cash"]["max"]):
@@ -86,7 +81,12 @@ def detail(v):
             tr += f'<tr><th scope="row">{a:,}{r.get("unit", "P")}</th><td>{won(vat(a))}</td><td>{big(r[k], "P") if r[k] else r.get("zero", "없음")}{extra}</td></tr>'
         opt = f' <small>{h(r["option"])}</small>' if r.get("option") else ""
         out += f'<h4>금액권{opt}</h4><table><thead><tr><th scope="col">충전</th><th scope="col">결제액</th><th scope="col">보너스 포인트</th></tr></thead><tbody>{tr}</tbody></table>'
-    return (f'<article id="{v["id"]}"><h3 tabindex="-1">{h(v["name"])}</h3><p>결제액은 부가세 10% 포함</p>{out}'
+    for g in groups:
+        for r in (r for r in g["rows"] if r["vendor"] == v["id"]):
+            tr = "".join(f'<tr><th scope="row">{t}{plus(r, c)}</th><td>{won(r[c])}</td><td>{big(vat(r[c]), "원")}</td></tr>' for c, t in names.items() if c in r)
+            opt = f' <small>{h(r["option"])}</small>' if r.get("option") else ""
+            out += f'<h4>{h(g["name"])}{opt}</h4><table><thead><tr><th scope="col">기간</th><th scope="col">표시가</th><th scope="col">결제액</th></tr></thead><tbody>{tr}</tbody></table>'
+    return (f'<article id="{v["id"]}"><h3>{h(v["name"])}</h3><p>결제액은 부가세 10% 포함</p>{out}'
             f'<p class="tip">3개월 이상 정액제와 5만원을 넘는 금액권은 업체 사이트에서 직접 확인해 주세요.</p>'
             f'<h4>조건</h4><ul>{"".join(f"<li>{h(n)}</li>" for n in v["notes"])}</ul>'
             f'<div class="src">{link(v["url"], v["name"] + " 사이트")} {" ".join(link(u, k) for k, u in v["source"].items())}</div></article>')
@@ -106,7 +106,7 @@ waiting_html = f"""<section id="waiting">
 </section>
 """ if waiting else ""
 S = D["site"]
-desc = "웹하드 정액제와 금액권의 공식 요금을 한 표에 나열합니다. 번호는 순위가 아닙니다."
+desc = "웹하드 금액권과 정액제의 공식 요금을 한 표에 나열합니다. 번호는 순위가 아닙니다."
 
 
 
@@ -159,26 +159,26 @@ POLICY = [
 policy = "".join(f"<h2>{t}</h2><ul>{''.join(f'<li>{x}</li>' for x in xs)}</ul>" for t, xs in POLICY)
 page = top(S["name"] + " | 웹하드 요금 나열", desc) + f"""<header><div class="w">
 <a class="logo" href="./"><img src="icon.svg" alt="" width="32" height="32">{S["name"]}</a>
-<nav aria-label="바로 가기"><a href="#flat">정액제</a><a href="#cash">금액권</a></nav>
+<nav aria-label="바로 가기"><a href="#cash">금액권</a><a href="#flat">정액제</a></nav>
 </div></header>
 <div class="w top"><h1>웹하드 {len(V)}곳 요금</h1>
 <p>가나다순, 순위 아님 · {DAY} 공식 페이지 확인</p></div>
 <main class="w">
+<section id="cash">
+<div class="side"><h2>금액권</h2>
+<p>부가세 별도. 업체를 누르면 상세가 열립니다. 보너스는 현금이 아니며, 해당 사이트에서만 제한적으로 쓸 수 있습니다.</p></div>
+<div class="panel">
+{chips("table.cash", [(a, short(a)) for a in D["cash"]["compare"]], 10000)}
+{cash()}
+</div>
+</section>
 <section id="flat">
 <div class="side"><h2>정액제</h2>
-<p>부가세 별도. 업체를 누르면 상세가 열립니다.</p>
+<p>부가세 별도. 기간 동안 내려받는 이용권입니다.</p>
 <div class="tabs" role="group" aria-label="정액제 종류">{tabs}</div></div>
 <div class="panel">
 {"".join(flat(g) for g in groups)}
 <p class="tip">3개월 이상 상품은 업체 사이트에서 직접 확인해 주세요.</p>
-</div>
-</section>
-<section id="cash">
-<div class="side"><h2>금액권</h2>
-<p>부가세 별도. 보너스는 현금이 아니며, 해당 사이트에서만 제한적으로 쓸 수 있습니다.</p></div>
-<div class="panel">
-{chips("table.cash", [(a, short(a)) for a in D["cash"]["compare"]], 10000)}
-{cash()}
 </div>
 </section>
 <section id="detail">
@@ -186,7 +186,7 @@ page = top(S["name"] + " | 웹하드 요금 나열", desc) + f"""<header><div cl
 {terms}
 </section>
 {waiting_html}</main>
-{FOOT}<dialog aria-label="업체 상세"><button type="button" class="close">닫기</button><div></div></dialog>
+{FOOT}<dialog aria-label="업체 상세"><p class="bar"><strong tabindex="-1"></strong><button type="button" class="close">닫기</button></p><div></div></dialog>
 <script src="app.js"></script>
 </body>
 </html>
@@ -194,7 +194,7 @@ page = top(S["name"] + " | 웹하드 요금 나열", desc) + f"""<header><div cl
 (ROOT / "index.html").write_text(page, "utf-8")
 (ROOT / "policy.html").write_text(top("이용 안내 및 면책 | " + S["name"], "싸다람의 정보 제공 목적, 요금 기준, 면책 안내입니다.", "policy.html") + f"""<header><div class="w">
 <a class="logo" href="./"><img src="icon.svg" alt="" width="32" height="32">{S["name"]}</a>
-<nav aria-label="바로 가기"><a href="./#flat">정액제</a><a href="./#cash">금액권</a></nav>
+<nav aria-label="바로 가기"><a href="./#cash">금액권</a><a href="./#flat">정액제</a></nav>
 </div></header>
 <main class="w policy">
 <h1>이용 안내 및 면책</h1>

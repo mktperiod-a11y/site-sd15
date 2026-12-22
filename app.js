@@ -51,7 +51,9 @@
     slot.replaceChildren(a);
     if (!dlg.open) dlg.showModal();
     dlg.scrollTop = 0;
-    a.querySelector('h3').focus({preventScroll: true});
+    const name = dlg.querySelector('.bar strong');
+    name.textContent = a.querySelector('h3').textContent;
+    name.focus({preventScroll: true});
   };
   for (const t of document.querySelectorAll('.pick')) t.tBodies[0].addEventListener('click', e => {
     const a = e.target.closest('tr').querySelector('.v');
