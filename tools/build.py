@@ -22,6 +22,10 @@ def head(r):
     return f'<th scope="row"><span class="n">{v["no"]}</span>{link(v["url"], v["name"])}{opt}</th>'
 
 
+def pay(r, c):
+    return "부가세 표기 없음" if r.get("vat") == "none" else "결제 " + won(vat(r[c]))
+
+
 def plus(r, c):
     p = r.get("plus", {}).get(c)
     return f"<small>+ {h(p)}</small>" if p else ""
@@ -38,7 +42,7 @@ def flat(g):
     rows = ""
     for r in sorted(g["rows"], key=lambda r: V[r["vendor"]]["no"]):
         td = "".join(
-            f'<td data-c="{c}" data-v="{r[c]}"><b>{won(r[c])}</b><small>결제 {won(vat(r[c]))}</small>{plus(r, c)}</td>' if c in r
+            f'<td data-c="{c}" data-v="{r[c]}"><b>{won(r[c])}</b><small>{pay(r, c)}</small>{plus(r, c)}</td>' if c in r
             else f'<td data-c="{c}">{NONE}</td>' for c, _ in cols)
         rows += f"<tr>{head(r)}{td}</tr>\n"
     return (f'<h3>{h(g["name"])}</h3><div class="scroll"><table class="flat pick sort"><thead><tr><th scope="col">업체</th>{th}</tr></thead>'
@@ -58,11 +62,13 @@ def cash():
                 td += f'<td data-c="{a}"><b>0P</b></td>'
             else:
                 n = r.get("coupon", {}).get(a)
-                td += f'<td data-c="{a}"><b>{r[a]:,}P</b>{f"<small>또는 쿠폰 {n}장</small>" if n else ""}</td>'
+                td += f'<td data-c="{a}"><b>{r[a]:,}P</b>{f"<small>{r.get('coupon_text', '또는 쿠폰')} {n}장</small>" if n else ""}</td>'
         rows += f"<tr>{head(r)}{td}</tr>\n"
     return f'<div class="scroll"><table class="cash pick"><thead><tr><th scope="col">업체</th>{th}</tr></thead><tbody>\n{rows}</tbody></table></div>'
 
 
+# 업체가 둘 이상일 때만 비교표로 보여 준다
+groups = [g for g in D["flat"]["groups"] if len({r["vendor"] for r in g["rows"]}) > 1]
 priced = [v for v in V.values() if v.get("source")]
 waiting = [v for v in V.values() if not v.get("source")]
 terms = "".join(
@@ -101,7 +107,7 @@ page = f"""<!DOCTYPE html>
 <h2>정액제</h2>
 <p>기간 동안 내려받는 이용권입니다. 큰 글씨는 업체가 표시한 금액, ‘결제’는 부가세 10%를 더해 실제로 내는 금액입니다. ‘–’는 확인한 페이지에 나오지 않은 상품입니다.</p>
 {chips("table.flat", D["flat"]["cols"], "auto")}
-{"".join(flat(g) for g in D["flat"]["groups"])}
+{"".join(flat(g) for g in groups)}
 </section>
 <section id="cash">
 <h2>금액권</h2>
