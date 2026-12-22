@@ -6,6 +6,7 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 D = json.loads((ROOT / "data/plans.json").read_text("utf-8"))
 V = {v["id"]: dict(v, no=i) for i, v in enumerate(D["vendors"], 1)}
 won = lambda n: f"{n:,}원"
+big = lambda n, unit, sign="": f"<b>{sign}{n:,}<i>{unit}</i></b>"  # 숫자는 크게, 단위는 작게
 vat = lambda n: n * 11 // 10  # 공식 페이지 기준: 표시 금액에 부가세 10%가 더해진다
 y, m, d = map(int, D["checked"].split("-"))
 DAY = f"{y}.{m}.{d}"
@@ -40,7 +41,7 @@ def flat(g):
     rows = ""
     for r in sorted(g["rows"], key=lambda r: V[r["vendor"]]["no"]):
         td = "".join(
-            f'<td data-c="{c}" data-v="{r[c]}"><b>{won(r[c])}</b>{plus(r, c) if full else ""}</td>' if c in r
+            f'<td data-c="{c}" data-v="{r[c]}">{big(r[c], "원")}{plus(r, c) if full else ""}</td>' if c in r
             else f'<td data-c="{c}">{NONE}</td>' for c, _ in cols)
         rows += f"<tr>{head(r)}{td}</tr>\n"
     return (f'<div class="g"><h3>{h(g["name"])}</h3><div class="scroll"><table class="flat pick sort"><thead><tr><th scope="col">업체</th>{th}</tr></thead>'
@@ -59,9 +60,9 @@ def cash():
             elif a not in r:
                 td += f'<td data-c="{a}">{NONE}</td>'
             elif r[a] == 0:
-                td += f'<td data-c="{a}" data-v="0"><b>0P</b></td>'
+                td += f'<td data-c="{a}" data-v="0" class="zero">{big(0, "P")}</td>'
             else:
-                td += f'<td data-c="{a}" data-v="{r[a]}"><b>{r[a]:,}P</b></td>'
+                td += f'<td data-c="{a}" data-v="{r[a]}">{big(r[a], "P", "+")}</td>'
         rows += f"<tr>{head(r)}{td}</tr>\n"
     return f'<div class="scroll"><table class="cash pick"><thead><tr><th scope="col">업체</th>{th}</tr></thead><tbody>\n{rows}</tbody></table></div><p class="more"></p>'
 
@@ -72,7 +73,7 @@ def detail(v):
     out = ""
     for g in groups:
         for r in (r for r in g["rows"] if r["vendor"] == v["id"]):
-            tr = "".join(f'<tr><th scope="row">{t}{plus(r, c)}</th><td>{won(r[c])}</td><td><b>{won(vat(r[c]))}</b></td></tr>' for c, t in names.items() if c in r)
+            tr = "".join(f'<tr><th scope="row">{t}{plus(r, c)}</th><td>{won(r[c])}</td><td>{big(vat(r[c]), "원")}</td></tr>' for c, t in names.items() if c in r)
             opt = f' <small>{h(r["option"])}</small>' if r.get("option") else ""
             out += f'<h4>{h(g["name"])}{opt}</h4><table><thead><tr><th scope="col">기간</th><th scope="col">표시가</th><th scope="col">결제액</th></tr></thead><tbody>{tr}</tbody></table>'
     for r in (r for r in D["cash"]["rows"] if r["vendor"] == v["id"]):
@@ -83,7 +84,7 @@ def detail(v):
                 continue
             n = r.get("coupon", {}).get(k)
             extra = f"<small>{h(r.get('coupon_text', '또는 쿠폰'))} {n:,}{r.get('coupon_unit', '장')}</small>" if n else ""
-            tr += f'<tr><th scope="row">{won(a)}</th><td>{won(vat(a))}</td><td><b>{f"{r[k]:,}P" if k in r else "미확인"}</b>{extra}</td></tr>'
+            tr += f'<tr><th scope="row">{won(a)}</th><td>{won(vat(a))}</td><td>{big(r[k], "P", "+" if r[k] else "") if k in r else "미확인"}{extra}</td></tr>'
         opt = f' <small>{h(r["option"])}</small>' if r.get("option") else ""
         out += f'<h4>금액권{opt}</h4><table><thead><tr><th scope="col">표시가</th><th scope="col">결제액</th><th scope="col">보너스</th></tr></thead><tbody>{tr}</tbody></table>'
     return (f'<article id="{v["id"]}"><h3 tabindex="-1">{h(v["name"])}</h3><p>결제액은 부가세 10% 포함</p>{out}'
@@ -121,28 +122,33 @@ page = f"""<!DOCTYPE html>
 <meta property="og:url" content="{S["url"]}">
 <meta name="theme-color" content="#ffffff">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <header><div class="w">
 <a class="logo" href="./"><img src="icon.svg" alt="" width="32" height="32">{S["name"]}</a>
-<h1>웹하드 {len(V)}곳 요금</h1>
-<p>번호는 가나다순이며 순위가 아닙니다.<br>{DAY} 공식 페이지 확인</p>
+<nav aria-label="바로 가기"><a href="#flat">정액제</a><a href="#cash">금액권</a></nav>
 </div></header>
-<nav aria-label="바로 가기"><div class="w"><a href="#flat">정액제</a><a href="#cash">금액권</a></div></nav>
+<div class="w top"><h1>웹하드 {len(V)}곳 요금</h1>
+<p>가나다순, 순위 아님 · {DAY} 공식 페이지 확인</p></div>
 <main class="w">
 <section id="flat">
-<h2>정액제</h2>
-<p>부가세 별도. 업체를 누르면 상세 정보가 열립니다.</p>
-<div class="tabs" role="group" aria-label="정액제 종류">{tabs}</div>
+<div class="side"><h2>정액제</h2>
+<p>부가세 별도. 업체를 누르면 상세가 열립니다.</p>
+<div class="tabs" role="group" aria-label="정액제 종류">{tabs}</div></div>
+<div class="panel">
 {chips("table.flat", D["flat"]["cols"], "auto")}
 {"".join(flat(g) for g in groups)}
+</div>
 </section>
 <section id="cash">
-<h2>금액권</h2>
-<p>충전할 때 더 받는 보너스 포인트. 쓰임은 업체마다 다릅니다.</p>
+<div class="side"><h2>금액권</h2>
+<p>충전 금액에 더해 받는 보너스 포인트. 쓰임은 업체마다 다릅니다.</p></div>
+<div class="panel">
 {chips("table.cash", [(a, short(a)) for a in D["cash"]["amounts"]], 10000)}
 {cash()}
+</div>
 </section>
 <section id="detail">
 <h2>업체별 상세</h2>
