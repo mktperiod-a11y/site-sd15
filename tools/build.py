@@ -50,7 +50,7 @@ def flat(g):
 
 
 def cash():
-    """충전액 + 보너스 = 받는 포인트 총량. 데이터에는 보너스만 적혀 있다"""
+    """충전분과 보너스를 따로 적는다. 보너스는 쓰임이 제한돼 현금처럼 합치지 않는다"""
     am = D["cash"]["compare"]  # 비교표에 올리는 금액. 나머지는 상세 창에만 나온다
     th = "".join(f'<th scope="col" data-c="{a}"><button type="button">{short(a)}</button></th>' for a in am)
     rows = ""
@@ -61,7 +61,7 @@ def cash():
             if k not in r:
                 td += f'<td data-c="{k}">{NONE}</td>'
             else:
-                td += f'<td data-c="{k}" data-v="{a + r[k]}">{big(a + r[k], "P")}<small>{f"보너스 {r[k]:,}" if r[k] else r.get("zero", "보너스 0")}</small></td>'
+                td += f'<td data-c="{k}" data-v="{r[k]}">{big(a, r.get("unit", "P"))}<small class="bonus">보너스 {f"{r[k]:,}P" if r[k] else r.get("zero", "없음")}</small></td>'
         rows += f"<tr>{head(r)}{td}</tr>\n"
     return f'<div class="scroll"><table class="cash pick sort" data-desc><thead><tr><th scope="col">업체</th>{th}</tr></thead><tbody>\n{rows}</tbody></table></div><p class="more"></p>'
 
@@ -83,10 +83,9 @@ def detail(v):
                 continue
             n = r.get("coupon", {}).get(k)
             extra = f"<small>{h(r.get('coupon_text', '또는 쿠폰'))} {n:,}{r.get('coupon_unit', '장')}</small>" if n else ""
-            bonus = f"<small>보너스 {r[k]:,}</small>" if r[k] else ""
-            tr += f'<tr><th scope="row">{won(a)}</th><td>{won(vat(a))}</td><td>{big(a + r[k], "P")}{bonus}{extra}</td></tr>'
+            tr += f'<tr><th scope="row">{a:,}{r.get("unit", "P")}</th><td>{won(vat(a))}</td><td>{big(r[k], "P") if r[k] else r.get("zero", "없음")}{extra}</td></tr>'
         opt = f' <small>{h(r["option"])}</small>' if r.get("option") else ""
-        out += f'<h4>금액권{opt}</h4><table><thead><tr><th scope="col">표시가</th><th scope="col">결제액</th><th scope="col">받는 포인트</th></tr></thead><tbody>{tr}</tbody></table>'
+        out += f'<h4>금액권{opt}</h4><table><thead><tr><th scope="col">충전</th><th scope="col">결제액</th><th scope="col">보너스 포인트</th></tr></thead><tbody>{tr}</tbody></table>'
     return (f'<article id="{v["id"]}"><h3 tabindex="-1">{h(v["name"])}</h3><p>결제액은 부가세 10% 포함</p>{out}'
             f'<p class="tip">3개월 이상 정액제와 5만원을 넘는 금액권은 업체 사이트에서 직접 확인해 주세요.</p>'
             f'<h4>조건</h4><ul>{"".join(f"<li>{h(n)}</li>" for n in v["notes"])}</ul>'
@@ -147,6 +146,7 @@ POLICY = [
                  "표시 금액은 부가세 별도이며, 결제액은 부가세 10%를 더해 계산한 값입니다.",
                  "한시적 행사, 첫 결제 혜택, 대상이 한정된 상품은 뺐습니다. 그래서 업체 화면의 금액이나 포인트와 다를 수 있습니다.",
                  "정액제는 자동결제와 1개월, 금액권은 5만원까지만 싣습니다. 그 밖의 상품은 업체 사이트에서 확인해 주세요.",
+                 "보너스 포인트와 쿠폰은 현금처럼 쓸 수 있는 돈이 아닙니다. 해당 웹하드 안에서 정해진 기간과 콘텐츠에만 쓸 수 있어, 충전한 금액과 합치지 않고 따로 적습니다.",
                  "‘추정’이라고 적은 값은 일반 회원 화면을 확인하지 못해 계산으로 짐작한 것입니다."]),
     ("책임의 한계", ["정확하게 옮기려고 노력하지만, 정보의 정확성·완전성·최신성을 보증하지 않습니다.",
                "이 사이트의 정보를 바탕으로 한 결정이나 업체와의 거래에서 생긴 손해는, 법령에 따라 책임이 인정되는 경우를 제외하고 책임지지 않습니다. 결제·환불·서비스 문의는 해당 업체에 해 주세요."]),
@@ -175,7 +175,7 @@ page = top(S["name"] + " | 웹하드 요금 나열", desc) + f"""<header><div cl
 </section>
 <section id="cash">
 <div class="side"><h2>금액권</h2>
-<p>충전하면 받는 총 포인트. 부가세 별도. 보너스는 제휴 콘텐츠에 못 쓰기도 합니다.</p></div>
+<p>부가세 별도. 보너스는 현금이 아니며, 해당 사이트에서만 제한적으로 쓸 수 있습니다.</p></div>
 <div class="panel">
 {chips("table.cash", [(a, short(a)) for a in D["cash"]["compare"]], 10000)}
 {cash()}

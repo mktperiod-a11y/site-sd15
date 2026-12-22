@@ -38,6 +38,7 @@ tr:hover .v{text-decoration:underline}
 td b{font-size:21px;line-height:1.25;font-weight:700;letter-spacing:-.025em}
 td b i{margin-left:1px;font-size:.68em;font-style:normal;font-weight:500;color:var(--mid);letter-spacing:0}
 td small{display:block;font-size:13px;line-height:1.35;color:var(--soft)}
+td .bonus{margin-top:1px;font-size:15px;font-weight:500;color:var(--mid)}
 .x{color:#c3c8cc}
 th button{min-height:44px;padding:0;border:0;background:none}
 th button::after{content:"↕";margin-left:4px;color:#a3a9af}
@@ -104,7 +105,6 @@ article p.tip{margin-top:20px;padding-inline:0}
 .js .more:not(:empty){display:block}
 .tabs button,.chips button{font-size:14px;letter-spacing:-.03em}
 th,td{padding-inline:4px}
-.cash td b{font-size:23px}
 .flat th:first-child{width:38%}
 .flat td b{font-size:20px}
 .flat .n{width:22px}

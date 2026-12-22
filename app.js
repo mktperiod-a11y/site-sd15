@@ -27,7 +27,7 @@
   };
   tabs.addEventListener('click', e => { const i = [...tabs.children].indexOf(e.target.closest('button')); if (i >= 0) show(i); });
   show(0);
-  // 열 제목: 누르면 정액제는 낮은 순, 금액권(data-desc)은 많은 순, 다시 누르면 원래 순서. 값이 없는 줄은 뒤로.
+  // 열 제목: 누르면 정액제는 낮은 순, 금액권(data-desc)은 보너스 많은 순, 다시 누르면 원래 순서. 값이 없는 줄은 뒤로.
   for (const t of document.querySelectorAll('table.sort')) {
     const dir = 'desc' in t.dataset ? -1 : 1, order = dir < 0 ? 'descending' : 'ascending';
     const body = t.tBodies[0], first = [...body.rows];
