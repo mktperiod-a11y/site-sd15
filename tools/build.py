@@ -52,7 +52,9 @@ def cash():
     for r in sorted(D["cash"]["rows"], key=lambda r: V[r["vendor"]]["no"]):
         td = ""
         for a in map(str, am):
-            if a not in r:
+            if a in r.get("unknown", []):
+                td += f'<td data-c="{a}"><small>미확인</small></td>'
+            elif a not in r:
                 td += f'<td data-c="{a}">{NONE}</td>'
             elif r[a] == 0:
                 td += f'<td data-c="{a}"><b>0P</b></td>'
@@ -71,6 +73,12 @@ terms = "".join(
     f'<div><h3>{h(v["name"])}</h3><ul>{"".join(f"<li>{h(n)}</li>" for n in v["notes"])}</ul>'
     f'<div class="src">{" ".join(link(u, k + " 원문") for k, u in v["source"].items())}</div></div>' for v in priced)
 wait = "".join(f'<li>{link(v["url"], str(v["no"]) + ". " + v["name"])}</li>' for v in waiting)
+waiting_html = f"""<section id="waiting">
+<h2>요금 미확인 {len(waiting)}곳</h2>
+<p>로그인해야 요금이 보이는 업체입니다. 짐작한 금액은 싣지 않고, 확인되는 대로 위 표에 넣습니다.</p>
+<ul class="wait">{wait}</ul>
+</section>
+""" if waiting else ""
 S = D["site"]
 desc = "웹하드 정액제와 금액권의 공식 요금을 한 표에 나열합니다. 번호는 순위가 아닙니다."
 
@@ -107,7 +115,7 @@ page = f"""<!DOCTYPE html>
 </section>
 <section id="cash">
 <h2>금액권</h2>
-<p>낸 만큼 캐시를 충전하고, 표에 적힌 보너스 포인트를 더 받습니다. 포인트의 쓰임은 업체마다 달라 숫자가 크다고 더 이득인 것은 아닙니다.</p>
+<p>낸 만큼 캐시를 충전하고, 표에 적힌 보너스 포인트를 더 받습니다. 포인트의 쓰임은 업체마다 달라 숫자가 크다고 더 이득인 것은 아닙니다. ‘–’는 확인한 페이지에 나오지 않은 금액, ‘미확인’은 상품은 있으나 일반 회원 보너스를 확인하지 못한 금액입니다.</p>
 {chips("table.cash", [(a, won(a)) for a in D["cash"]["amounts"]], 10000)}
 {cash()}
 </section>
@@ -115,12 +123,7 @@ page = f"""<!DOCTYPE html>
 <h2>결제 전에 볼 조건</h2>
 <div class="terms">{terms}</div>
 </section>
-<section id="waiting">
-<h2>요금 미확인 {len(waiting)}곳</h2>
-<p>로그인해야 요금이 보이는 업체입니다. 짐작한 금액은 싣지 않고, 확인되는 대로 위 표에 넣습니다.</p>
-<ul class="wait">{wait}</ul>
-</section>
-</main>
+{waiting_html}</main>
 <footer><div class="w">
 <p>요금과 행사는 업체 사정에 따라 바뀝니다. 결제 화면의 금액과 해지 조건을 마지막으로 확인하세요.</p>
 <p>{S["name"]}은 요금을 나열할 뿐 웹하드를 운영하거나 콘텐츠를 제공하지 않습니다.</p>
