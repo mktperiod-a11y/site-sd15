@@ -166,19 +166,20 @@ page = top(S["name"] + " | 웹하드 요금 나열", desc) + f"""<header><div cl
 <main class="w">
 <section id="cash">
 <div class="side"><h2>금액권</h2>
-<p>원하는 금액만큼 충전하고, 내려받을 때마다 차감됩니다. 부가세는 별도입니다.</p></div>
+<p>원하는 금액만큼 충전하고, 내려받을 때마다 차감됩니다.</p></div>
 <div class="panel">
 {chips("table.cash", [(a, short(a)) for a in D["cash"]["compare"]], 10000)}
 {cash()}
+<p class="tip">부가세는 별도입니다.</p>
 </div>
 </section>
 <section id="flat">
 <div class="side"><h2>정액제</h2>
-<p>정해진 기간 동안 자유롭게 내려받는 이용권입니다. 부가세는 별도입니다.</p>
+<p>정해진 기간 동안 자유롭게 내려받는 이용권입니다.</p>
 <div class="tabs" role="group" aria-label="정액제 종류">{tabs}</div></div>
 <div class="panel">
 {"".join(flat(g) for g in groups)}
-<p class="tip">3개월 이상 상품은 업체 사이트에서 직접 확인해 주세요.</p>
+<p class="tip">부가세는 별도입니다. 3개월 이상 상품은 업체 사이트에서 직접 확인해 주세요.</p>
 </div>
 </section>
 <section id="detail">
