@@ -10,7 +10,7 @@ button{font:inherit;letter-spacing:inherit;color:inherit;cursor:pointer}
 header{position:sticky;top:0;z-index:2;background:#fff;border-bottom:1px solid var(--line)}
 header .w{display:flex;align-items:center;justify-content:space-between;height:56px}
 .logo{display:inline-flex;align-items:center;gap:6px;font-size:19px;font-weight:800;text-decoration:none}
-.logo img{width:24px;height:24px}
+.logo img{width:28px;height:28px}
 nav{display:flex;gap:20px}
 nav a{padding:10px 0;font-weight:600;color:var(--mid);text-decoration:none}
 nav a:hover{color:var(--ink)}
