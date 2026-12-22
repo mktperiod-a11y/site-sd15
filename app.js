@@ -41,4 +41,33 @@
       body.append(...(on ? [...first].sort((a, z) => v(a) === v(z) ? 0 : v(a) - v(z)) : first));
     });
   }
+  // 업체 상세: 주소의 #업체로 연다. 휴대폰 뒤로 가기로도 닫힌다
+  const dlg = document.querySelector('dialog'), slot = dlg.querySelector('div');
+  const all = new Map([...document.querySelectorAll('#detail article')].map(a => ['#' + a.id, a]));
+  for (const a of all.values()) a.removeAttribute('id');
+  let pushed = false;
+  const sync = () => {
+    const a = all.get(location.hash);
+    if (!a) { if (dlg.open) dlg.close(); return; }
+    slot.replaceChildren(a);
+    if (!dlg.open) dlg.showModal();
+    dlg.scrollTop = 0;
+    a.querySelector('h3').focus({preventScroll: true});
+  };
+  for (const t of document.querySelectorAll('.pick')) t.tBodies[0].addEventListener('click', e => {
+    const a = e.target.closest('tr').querySelector('.v');
+    if (e.ctrlKey || e.metaKey || e.shiftKey || String(getSelection())) return;
+    e.preventDefault();
+    pushed = true;
+    history.pushState(null, '', a.hash);
+    sync();
+  });
+  dlg.addEventListener('click', e => { if (e.target === dlg || e.target.closest('.close')) dlg.close(); });
+  dlg.addEventListener('close', () => {
+    if (!all.has(location.hash)) return;
+    if (pushed) history.back(); else history.replaceState(null, '', location.pathname + location.search);
+    pushed = false;
+  });
+  addEventListener('popstate', sync);
+  sync();
 }

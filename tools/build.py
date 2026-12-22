@@ -20,7 +20,7 @@ def link(url, text):
 def head(r):
     v = V[r["vendor"]]
     opt = f'<span class="o">{h(r["option"])}</span>' if r.get("option") else ""
-    return f'<th scope="row"><span class="n">{v["no"]}</span>{link(v["url"], v["name"])}{opt}</th>'
+    return f'<th scope="row"><span class="n">{v["no"]}</span><a class="v" href="#{v["id"]}">{h(v["name"])}</a>{opt}</th>'
 
 
 def plus(r, c):
@@ -36,10 +36,11 @@ def chips(target, cols, start):
 def flat(g):
     cols = [c for c in D["flat"]["cols"] if any(c[0] in r for r in g["rows"])]
     th = "".join(f'<th scope="col" data-c="{c}"><button type="button">{t}</button></th>' for c, t in cols)
+    full = all(r.get("plus") for r in g["rows"])  # 포인트 포함 상품은 포인트가 핵심이라 표에도 남긴다
     rows = ""
     for r in sorted(g["rows"], key=lambda r: V[r["vendor"]]["no"]):
         td = "".join(
-            f'<td data-c="{c}" data-v="{r[c]}"><b>{won(r[c])}</b><small>결제 {won(vat(r[c]))}</small>{plus(r, c)}</td>' if c in r
+            f'<td data-c="{c}" data-v="{r[c]}"><b>{won(r[c])}</b>{plus(r, c) if full else ""}</td>' if c in r
             else f'<td data-c="{c}">{NONE}</td>' for c, _ in cols)
         rows += f"<tr>{head(r)}{td}</tr>\n"
     return (f'<div class="g"><h3>{h(g["name"])}</h3><div class="scroll"><table class="flat pick sort"><thead><tr><th scope="col">업체</th>{th}</tr></thead>'
@@ -48,7 +49,7 @@ def flat(g):
 
 def cash():
     am = D["cash"]["amounts"]
-    th = "".join(f'<th scope="col" data-c="{a}">{short(a)}<small>결제 {won(vat(a))}</small></th>' for a in am)
+    th = "".join(f'<th scope="col" data-c="{a}">{short(a)}</th>' for a in am)
     rows = ""
     for r in sorted(D["cash"]["rows"], key=lambda r: V[r["vendor"]]["no"]):
         td = ""
@@ -60,10 +61,34 @@ def cash():
             elif r[a] == 0:
                 td += f'<td data-c="{a}" data-v="0"><b>0P</b></td>'
             else:
-                n = r.get("coupon", {}).get(a)
-                td += f'<td data-c="{a}" data-v="{r[a]}"><b>{r[a]:,}P</b>{f"<small>{r.get('coupon_text', '또는 쿠폰')} {n:,}{r.get('coupon_unit', '장')}</small>" if n else ""}</td>'
+                td += f'<td data-c="{a}" data-v="{r[a]}"><b>{r[a]:,}P</b></td>'
         rows += f"<tr>{head(r)}{td}</tr>\n"
     return f'<div class="scroll"><table class="cash pick"><thead><tr><th scope="col">업체</th>{th}</tr></thead><tbody>\n{rows}</tbody></table></div><p class="more"></p>'
+
+
+def detail(v):
+    """업체 하나의 모든 금액과 조건. app.js가 창으로 띄운다"""
+    names = dict(D["flat"]["cols"])
+    out = ""
+    for g in groups:
+        for r in (r for r in g["rows"] if r["vendor"] == v["id"]):
+            tr = "".join(f'<tr><th scope="row">{t}{plus(r, c)}</th><td>{won(r[c])}</td><td><b>{won(vat(r[c]))}</b></td></tr>' for c, t in names.items() if c in r)
+            opt = f' <small>{h(r["option"])}</small>' if r.get("option") else ""
+            out += f'<h4>{h(g["name"])}{opt}</h4><table><thead><tr><th scope="col">기간</th><th scope="col">표시가</th><th scope="col">결제액</th></tr></thead><tbody>{tr}</tbody></table>'
+    for r in (r for r in D["cash"]["rows"] if r["vendor"] == v["id"]):
+        tr = ""
+        for a in D["cash"]["amounts"]:
+            k = str(a)
+            if k not in r and k not in r.get("unknown", []):
+                continue
+            n = r.get("coupon", {}).get(k)
+            extra = f"<small>{h(r.get('coupon_text', '또는 쿠폰'))} {n:,}{r.get('coupon_unit', '장')}</small>" if n else ""
+            tr += f'<tr><th scope="row">{won(a)}</th><td>{won(vat(a))}</td><td><b>{f"{r[k]:,}P" if k in r else "미확인"}</b>{extra}</td></tr>'
+        opt = f' <small>{h(r["option"])}</small>' if r.get("option") else ""
+        out += f'<h4>금액권{opt}</h4><table><thead><tr><th scope="col">표시가</th><th scope="col">결제액</th><th scope="col">보너스</th></tr></thead><tbody>{tr}</tbody></table>'
+    return (f'<article id="{v["id"]}"><h3 tabindex="-1">{h(v["name"])}</h3><p>결제액은 부가세 10% 포함</p>{out}'
+            f'<h4>조건</h4><ul>{"".join(f"<li>{h(n)}</li>" for n in v["notes"])}</ul>'
+            f'<div class="src">{link(v["url"], v["name"] + " 사이트")} {" ".join(link(u, k) for k, u in v["source"].items())}</div></article>')
 
 
 # 업체가 둘 이상일 때만 비교표로 보여 준다
@@ -71,9 +96,7 @@ groups = [g for g in D["flat"]["groups"] if len({r["vendor"] for r in g["rows"]}
 tabs = "".join(f'<button type="button">{h(g["tab"])}</button>' for g in groups)
 priced = [v for v in V.values() if v.get("source")]
 waiting = [v for v in V.values() if not v.get("source")]
-terms = "".join(
-    f'<details><summary>{h(v["name"])}</summary><ul>{"".join(f"<li>{h(n)}</li>" for n in v["notes"])}</ul>'
-    f'<div class="src">{" ".join(link(u, k) for k, u in v["source"].items())}</div></details>' for v in priced)
+terms = "\n".join(detail(v) for v in priced)
 wait = "".join(f'<li>{link(v["url"], str(v["no"]) + ". " + v["name"])}</li>' for v in waiting)
 waiting_html = f"""<section id="waiting">
 <h2>요금 미확인 {len(waiting)}곳</h2>
@@ -107,30 +130,31 @@ page = f"""<!DOCTYPE html>
 <h1>웹하드 {len(V)}곳 요금</h1>
 <p>번호는 가나다순이며 순위가 아닙니다.<br>{DAY} 공식 페이지 확인</p>
 </div></header>
-<nav aria-label="바로 가기"><div class="w"><a href="#flat">정액제</a><a href="#cash">금액권</a><a href="#terms">조건</a></div></nav>
+<nav aria-label="바로 가기"><div class="w"><a href="#flat">정액제</a><a href="#cash">금액권</a></div></nav>
 <main class="w">
 <section id="flat">
 <h2>정액제</h2>
-<p>‘결제’는 부가세를 더한 금액, ‘–’는 확인된 상품 없음</p>
+<p>부가세 별도. 업체를 누르면 상세 정보가 열립니다.</p>
 <div class="tabs" role="group" aria-label="정액제 종류">{tabs}</div>
 {chips("table.flat", D["flat"]["cols"], "auto")}
 {"".join(flat(g) for g in groups)}
 </section>
 <section id="cash">
 <h2>금액권</h2>
-<p>충전할 때 더 받는 보너스입니다. 쓰임은 업체마다 다릅니다.</p>
+<p>충전할 때 더 받는 보너스 포인트. 쓰임은 업체마다 다릅니다.</p>
 {chips("table.cash", [(a, short(a)) for a in D["cash"]["amounts"]], 10000)}
 {cash()}
 </section>
-<section id="terms">
-<h2>업체별 조건</h2>
-<div class="terms">{terms}</div>
+<section id="detail">
+<h2>업체별 상세</h2>
+{terms}
 </section>
 {waiting_html}</main>
 <footer><div class="w">
 <p>요금은 바뀔 수 있으니 결제 화면에서 다시 확인하세요.</p>
 <p>{S["name"]}은 웹하드를 운영하거나 콘텐츠를 제공하지 않습니다.</p>
 </div></footer>
+<dialog aria-label="업체 상세"><button type="button" class="close">닫기</button><div></div></dialog>
 <script src="app.js"></script>
 </body>
 </html>

@@ -27,7 +27,9 @@ th,td{padding:10px;text-align:right;border-bottom:1px solid var(--line);vertical
 thead th{border-bottom:2px solid var(--ink);font-size:15px;padding-block:8px;vertical-align:bottom}
 thead th:first-child{padding-bottom:18px}
 thead small{display:block;font-size:13px;font-weight:400;color:var(--soft)}
-tbody tr:hover{background:#fff8ea}
+.pick tbody tr{cursor:pointer}
+.pick tbody tr:hover{background:#fff8ea}
+.v{display:inline-block}
 .cash thead th:first-child{padding-bottom:8px}
 th:first-child{text-align:left}
 tbody th{font-weight:700;font-size:17px}
@@ -46,10 +48,24 @@ th[aria-sort=ascending] button::after{content:"↑";color:var(--nut);font-weight
 .chips button[aria-pressed=true]{background:var(--honey);border-color:var(--nut);font-weight:700}
 .chips button:disabled{color:#8b7d73;border-color:var(--line);background:#f7f3f0;cursor:default}
 .js .g h3,.js .g:not(.on),.more{display:none}
-.terms{border-top:2px solid var(--ink);margin-top:14px}
-details{border-bottom:1px solid var(--line)}
-summary{font-size:17px;font-weight:700;padding:11px 0;cursor:pointer}
-.terms ul{margin:0 0 6px;padding-left:1.3em}
+.js #detail{display:none}
+dialog{border:0;padding:0;width:min(560px,100%);max-width:100%;max-height:88dvh;margin:auto;border-radius:14px;color:var(--ink);background:#fff;overflow-y:auto;overscroll-behavior:contain}
+dialog::backdrop{background:#2b1a10a6}
+dialog article{padding:20px 20px 24px}
+.close{position:sticky;top:10px;float:right;margin:10px 12px 0 0;min-height:44px;padding:0 16px;font:inherit;font-weight:700;border:0;border-radius:8px;background:var(--ink);color:#fff;cursor:pointer}
+article h3{font-size:24px;margin:0}
+article h3:focus{outline:0}
+article p{margin:0;font-size:14px;color:var(--soft)}
+h4{font-size:16px;margin:22px 0 2px}
+h4 small,article th small,article td small{font-size:13px;font-weight:400;color:var(--soft)}
+article table{table-layout:fixed}
+article th,article td{padding:8px 0;white-space:normal}
+article thead th{font-size:13px;font-weight:400;color:var(--soft);border-bottom-width:1px;padding-block:4px}
+article thead th:first-child{padding-bottom:4px}
+article tbody th{font-size:15px;font-weight:400}
+article th small{display:block}
+article td b{font-size:16px}
+article ul{margin:6px 0 10px;padding-left:1.2em}
 .src{font-size:15px}
 .src a{display:inline-block;padding:8px 12px 8px 0}
 .wait{list-style:none;padding:0;margin:16px 0 0;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:0 24px}
@@ -60,12 +76,13 @@ footer p{margin:0 0 8px;max-width:46em}
 .flat{table-layout:fixed}
 .cash th,.cash td{padding-inline:5px}
 /* 좁은 화면: 고른 상품 한 열만. 금액권은 열이 많아 더 넓은 폭부터 */
-@media(max-width:1080px){
+@media(max-width:860px){
 .js .chips[data-for$=cash]{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));max-width:560px}
 .js .cash [data-c]:not(.on),.js .cash tr.off{display:none}
 .js #cash .more:not(:empty){display:block}
 }
 @media(max-width:700px){
+dialog{margin:auto 0 0;border-radius:14px 14px 0 0}
 .nut{width:120px;right:-14px;top:-20px}
 .js .chips[data-for$=flat]{display:grid;grid-template-columns:1.35fr repeat(4,minmax(0,1fr))}
 .js .flat [data-c]:not(.on),.js .flat tr.off{display:none}
