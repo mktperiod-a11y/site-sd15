@@ -1,22 +1,21 @@
-:root{color-scheme:light;--ink:#2b1a10;--soft:#6d5a4d;--line:#e4dcd5;--nut:#8a4a1c;--honey:#ffc24b}
+:root{color-scheme:light;--ink:#26211e;--soft:#6b645f;--line:#e8e5e2;--nut:#8a4a1c;--pale:#f6f4f2}
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:56px}
 body{margin:0;background:#fff;color:var(--ink);font:16px/1.6 Pretendard,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;word-break:keep-all;overflow-wrap:break-word;overflow-x:clip}
 a{color:inherit;text-underline-offset:3px}
 :focus-visible{outline:3px solid var(--nut);outline-offset:2px}
 .w{max-width:1080px;margin:auto;padding:0 max(16px,4vw)}
-header{background:var(--honey);overflow:hidden}
-header .w{position:relative;padding-top:18px;padding-bottom:28px}
+header{overflow:hidden}
+header .w{position:relative;padding-top:18px;padding-bottom:20px}
 .logo{display:inline-flex;align-items:center;gap:8px;font-size:22px;font-weight:800;text-decoration:none}
 .logo img{width:32px;height:32px}
-.nut{position:absolute;right:3vw;top:-24px;width:220px;transform:rotate(14deg)}
-h1{font-size:clamp(32px,5vw,46px);line-height:1.18;letter-spacing:-.03em;margin:28px 0 8px;position:relative}
+h1{font-size:clamp(28px,4vw,36px);line-height:1.18;letter-spacing:-.03em;margin:20px 0 6px;position:relative}
 header p{margin:0;max-width:32em;position:relative}
-nav{position:sticky;top:0;z-index:2;background:var(--ink)}
+nav{position:sticky;top:0;z-index:2;background:#fff;border-block:1px solid var(--line)}
 nav .w{display:flex;gap:24px}
-nav a{color:#fff;text-decoration:none;font-weight:700;padding:10px 0}
-nav a:hover{color:var(--honey)}
-nav :focus-visible{outline-color:var(--honey);outline-offset:-3px}
+nav a{text-decoration:none;font-weight:700;padding:10px 0}
+nav a:hover{color:var(--nut)}
+nav :focus-visible{outline-offset:-3px}
 section{padding:36px 0 8px}
 h2{font-size:28px;line-height:1.25;letter-spacing:-.02em;margin:0 0 6px}
 h3{font-size:19px;margin:28px 0 8px}
@@ -24,11 +23,11 @@ section p{margin:0 0 12px;color:var(--soft);max-width:44em}
 .scroll{overflow-x:auto}
 table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
 th,td{padding:10px;text-align:right;border-bottom:1px solid var(--line);vertical-align:top;white-space:nowrap}
-thead th{border-bottom:2px solid var(--ink);font-size:15px;padding-block:8px;vertical-align:bottom}
+thead th{border-bottom:1px solid var(--ink);font-size:15px;padding-block:8px;vertical-align:bottom}
 thead th:first-child{padding-bottom:18px}
 thead small{display:block;font-size:13px;font-weight:400;color:var(--soft)}
 .pick tbody tr{cursor:pointer}
-.pick tbody tr:hover{background:#fff8ea}
+.pick tbody tr:hover{background:var(--pale)}
 .v{display:inline-block}
 .cash thead th:first-child{padding-bottom:8px}
 th:first-child{text-align:left}
@@ -43,16 +42,15 @@ th button::after{content:"↕";margin-left:4px;color:var(--soft);font-weight:400
 th[aria-sort=ascending] button::after{content:"↑";color:var(--nut);font-weight:700}
 .tabs,.chips{display:none;gap:6px;margin:12px 0}
 .js .tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));max-width:560px}
-.tabs button,.chips button{font:inherit;font-size:15px;min-height:44px;padding:0 2px;white-space:nowrap;border:1px solid #b9a99d;border-radius:8px;background:#fff;color:var(--ink);cursor:pointer}
-.tabs button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff;font-weight:700}
-.chips button[aria-pressed=true]{background:var(--honey);border-color:var(--nut);font-weight:700}
-.chips button:disabled{color:#8b7d73;border-color:var(--line);background:#f7f3f0;cursor:default}
+.tabs button,.chips button{font:inherit;font-size:15px;min-height:44px;padding:0 2px;white-space:nowrap;border:1px solid #d2ccc7;border-radius:8px;background:#fff;color:var(--ink);cursor:pointer}
+.tabs button[aria-pressed=true],.chips button[aria-pressed=true]{background:var(--pale);border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink);font-weight:700}
+.chips button:disabled{color:#8b7d73;border-color:var(--line);background:#faf9f8;cursor:default}
 .js .g h3,.js .g:not(.on),.more{display:none}
 .js #detail{display:none}
 dialog{border:0;padding:0;width:min(560px,100%);max-width:100%;max-height:88dvh;margin:auto;border-radius:14px;color:var(--ink);background:#fff;overflow-y:auto;overscroll-behavior:contain}
-dialog::backdrop{background:#2b1a10a6}
+dialog::backdrop{background:#26211e80}
 dialog article{padding:20px 20px 24px}
-.close{position:sticky;top:10px;float:right;margin:10px 12px 0 0;min-height:44px;padding:0 16px;font:inherit;font-weight:700;border:0;border-radius:8px;background:var(--ink);color:#fff;cursor:pointer}
+.close{position:sticky;top:10px;float:right;margin:10px 12px 0 0;min-height:44px;padding:0 16px;font:inherit;font-weight:700;border:1px solid #d2ccc7;border-radius:8px;background:#fff;color:var(--ink);cursor:pointer}
 article h3{font-size:24px;margin:0}
 article h3:focus{outline:0}
 article p{margin:0;font-size:14px;color:var(--soft)}
@@ -71,7 +69,7 @@ article ul{margin:6px 0 10px;padding-left:1.2em}
 .wait{list-style:none;padding:0;margin:16px 0 0;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:0 24px}
 .wait a{display:block;padding:11px 0;border-bottom:1px solid var(--line);text-decoration:none;font-weight:700}
 .wait a:hover{text-decoration:underline}
-footer{margin-top:56px;padding:28px 0 40px;background:var(--ink);color:#f3e9e1;font-size:15px}
+footer{margin-top:56px;padding:28px 0 40px;border-top:1px solid var(--line);color:var(--soft);font-size:15px}
 footer p{margin:0 0 8px;max-width:46em}
 .flat{table-layout:fixed}
 .cash th,.cash td{padding-inline:5px}
@@ -83,7 +81,6 @@ footer p{margin:0 0 8px;max-width:46em}
 }
 @media(max-width:700px){
 dialog{margin:auto 0 0;border-radius:14px 14px 0 0}
-.nut{width:120px;right:-14px;top:-20px}
 .js .chips[data-for$=flat]{display:grid;grid-template-columns:1.35fr repeat(4,minmax(0,1fr))}
 .js .flat [data-c]:not(.on),.js .flat tr.off{display:none}
 .js #flat .more:not(:empty){display:block}

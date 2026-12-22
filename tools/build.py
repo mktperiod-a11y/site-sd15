@@ -119,13 +119,12 @@ page = f"""<!DOCTYPE html>
 <meta property="og:title" content="{S["name"]} | 웹하드 요금 나열">
 <meta property="og:description" content="{desc}">
 <meta property="og:url" content="{S["url"]}">
-<meta name="theme-color" content="#ffc24b">
+<meta name="theme-color" content="#ffffff">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <header><div class="w">
-<img class="nut" src="icon.svg" alt="" width="260" height="260">
 <a class="logo" href="./"><img src="icon.svg" alt="" width="32" height="32">{S["name"]}</a>
 <h1>웹하드 {len(V)}곳 요금</h1>
 <p>번호는 가나다순이며 순위가 아닙니다.<br>{DAY} 공식 페이지 확인</p>
