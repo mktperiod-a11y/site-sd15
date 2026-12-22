@@ -29,16 +29,17 @@
   };
   tabs.addEventListener('click', e => { const i = [...tabs.children].indexOf(e.target.closest('button')); if (i >= 0) show(i); });
   show(0);
-  // 열 제목: 누르면 금액 낮은 순, 다시 누르면 원래 순서. 값이 없는 줄은 뒤로.
+  // 열 제목: 누르면 정액제는 낮은 순, 금액권(data-desc)은 많은 순, 다시 누르면 원래 순서. 값이 없는 줄은 뒤로.
   for (const t of document.querySelectorAll('table.sort')) {
+    const dir = 'desc' in t.dataset ? -1 : 1, order = dir < 0 ? 'descending' : 'ascending';
     const body = t.tBodies[0], first = [...body.rows];
     t.tHead.addEventListener('click', e => {
       const b = e.target.closest('button'); if (!b) return;
-      const th = b.parentElement, on = th.getAttribute('aria-sort') !== 'ascending';
+      const th = b.parentElement, on = th.getAttribute('aria-sort') !== order;
       for (const h of t.tHead.rows[0].cells) h.removeAttribute('aria-sort');
-      if (on) th.setAttribute('aria-sort', 'ascending');
-      const v = r => +(r.cells[th.cellIndex].dataset.v || Infinity);
-      body.append(...(on ? [...first].sort((a, z) => v(a) === v(z) ? 0 : v(a) - v(z)) : first));
+      if (on) th.setAttribute('aria-sort', order);
+      const v = r => +(r.cells[th.cellIndex].dataset.v || dir * Infinity);
+      body.append(...(on ? [...first].sort((a, z) => v(a) === v(z) ? 0 : dir * (v(a) - v(z))) : first));
     });
   }
   // 업체 상세: 주소의 #업체로 연다. 휴대폰 뒤로 가기로도 닫힌다

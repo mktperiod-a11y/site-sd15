@@ -6,7 +6,7 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 D = json.loads((ROOT / "data/plans.json").read_text("utf-8"))
 V = {v["id"]: dict(v, no=i) for i, v in enumerate(D["vendors"], 1)}
 won = lambda n: f"{n:,}원"
-big = lambda n, unit, sign="": f"<b>{sign}{n:,}<i>{unit}</i></b>"  # 숫자는 크게, 단위는 작게
+big = lambda n, unit: f"<b>{n:,}<i>{unit}</i></b>"  # 숫자는 크게, 단위는 작게
 vat = lambda n: n * 11 // 10  # 공식 페이지 기준: 표시 금액에 부가세 10%가 더해진다
 y, m, d = map(int, D["checked"].split("-"))
 DAY = f"{y}.{m}.{d}"
@@ -49,22 +49,22 @@ def flat(g):
 
 
 def cash():
-    am = D["cash"]["amounts"]
-    th = "".join(f'<th scope="col" data-c="{a}">{short(a)}</th>' for a in am)
+    """충전액 + 보너스 = 받는 포인트 총량. 데이터에는 보너스만 적혀 있다"""
+    am = D["cash"]["compare"]  # 비교표에 올리는 금액. 나머지는 상세 창에만 나온다
+    th = "".join(f'<th scope="col" data-c="{a}"><button type="button">{short(a)}</button></th>' for a in am)
     rows = ""
     for r in sorted(D["cash"]["rows"], key=lambda r: V[r["vendor"]]["no"]):
         td = ""
-        for a in map(str, am):
-            if a in r.get("unknown", []):
-                td += f'<td data-c="{a}" data-v="u"><small>미확인</small></td>'
-            elif a not in r:
-                td += f'<td data-c="{a}">{NONE}</td>'
-            elif r[a] == 0:
-                td += f'<td data-c="{a}" data-v="0" class="zero">{big(0, "P")}</td>'
+        for a in am:
+            k = str(a)
+            if k in r.get("unknown", []):
+                td += f'<td data-c="{k}" data-v="0"><small>미확인</small></td>'
+            elif k not in r:
+                td += f'<td data-c="{k}">{NONE}</td>'
             else:
-                td += f'<td data-c="{a}" data-v="{r[a]}">{big(r[a], "P", "+")}</td>'
+                td += f'<td data-c="{k}" data-v="{a + r[k]}">{big(a + r[k], "P")}<small>보너스 {r[k]:,}</small></td>'
         rows += f"<tr>{head(r)}{td}</tr>\n"
-    return f'<div class="scroll"><table class="cash pick"><thead><tr><th scope="col">업체</th>{th}</tr></thead><tbody>\n{rows}</tbody></table></div><p class="more"></p>'
+    return f'<div class="scroll"><table class="cash pick sort" data-desc><thead><tr><th scope="col">업체</th>{th}</tr></thead><tbody>\n{rows}</tbody></table></div><p class="more"></p>'
 
 
 def detail(v):
@@ -84,9 +84,10 @@ def detail(v):
                 continue
             n = r.get("coupon", {}).get(k)
             extra = f"<small>{h(r.get('coupon_text', '또는 쿠폰'))} {n:,}{r.get('coupon_unit', '장')}</small>" if n else ""
-            tr += f'<tr><th scope="row">{won(a)}</th><td>{won(vat(a))}</td><td>{big(r[k], "P", "+" if r[k] else "") if k in r else "미확인"}{extra}</td></tr>'
+            bonus = f"<small>보너스 {r[k]:,}</small>" if r.get(k) else ""
+            tr += f'<tr><th scope="row">{won(a)}</th><td>{won(vat(a))}</td><td>{big(a + r[k], "P") if k in r else "미확인"}{bonus}{extra}</td></tr>'
         opt = f' <small>{h(r["option"])}</small>' if r.get("option") else ""
-        out += f'<h4>금액권{opt}</h4><table><thead><tr><th scope="col">표시가</th><th scope="col">결제액</th><th scope="col">보너스</th></tr></thead><tbody>{tr}</tbody></table>'
+        out += f'<h4>금액권{opt}</h4><table><thead><tr><th scope="col">표시가</th><th scope="col">결제액</th><th scope="col">받는 포인트</th></tr></thead><tbody>{tr}</tbody></table>'
     return (f'<article id="{v["id"]}"><h3 tabindex="-1">{h(v["name"])}</h3><p>결제액은 부가세 10% 포함</p>{out}'
             f'<h4>조건</h4><ul>{"".join(f"<li>{h(n)}</li>" for n in v["notes"])}</ul>'
             f'<div class="src">{link(v["url"], v["name"] + " 사이트")} {" ".join(link(u, k) for k, u in v["source"].items())}</div></article>')
@@ -144,9 +145,9 @@ page = f"""<!DOCTYPE html>
 </section>
 <section id="cash">
 <div class="side"><h2>금액권</h2>
-<p>충전 금액에 더해 받는 보너스 포인트. 쓰임은 업체마다 다릅니다.</p></div>
+<p>충전하면 받는 총 포인트. 부가세 별도. 보너스는 제휴 콘텐츠에 못 쓰기도 합니다.</p></div>
 <div class="panel">
-{chips("table.cash", [(a, short(a)) for a in D["cash"]["amounts"]], 10000)}
+{chips("table.cash", [(a, short(a)) for a in D["cash"]["compare"]], 10000)}
 {cash()}
 </div>
 </section>
