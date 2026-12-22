@@ -57,12 +57,10 @@ def cash():
         td = ""
         for a in am:
             k = str(a)
-            if k in r.get("unknown", []):
-                td += f'<td data-c="{k}" data-v="0"><small>미확인</small></td>'
-            elif k not in r:
+            if k not in r:
                 td += f'<td data-c="{k}">{NONE}</td>'
             else:
-                td += f'<td data-c="{k}" data-v="{a + r[k]}">{big(a + r[k], "P")}<small>보너스 {r[k]:,}</small></td>'
+                td += f'<td data-c="{k}" data-v="{a + r[k]}">{big(a + r[k], "P")}<small>{f"보너스 {r[k]:,}" if r[k] else r.get("zero", "보너스 0")}</small></td>'
         rows += f"<tr>{head(r)}{td}</tr>\n"
     return f'<div class="scroll"><table class="cash pick sort" data-desc><thead><tr><th scope="col">업체</th>{th}</tr></thead><tbody>\n{rows}</tbody></table></div><p class="more"></p>'
 
@@ -80,12 +78,12 @@ def detail(v):
         tr = ""
         for a in D["cash"]["amounts"]:
             k = str(a)
-            if k not in r and k not in r.get("unknown", []):
+            if k not in r:
                 continue
             n = r.get("coupon", {}).get(k)
             extra = f"<small>{h(r.get('coupon_text', '또는 쿠폰'))} {n:,}{r.get('coupon_unit', '장')}</small>" if n else ""
-            bonus = f"<small>보너스 {r[k]:,}</small>" if r.get(k) else ""
-            tr += f'<tr><th scope="row">{won(a)}</th><td>{won(vat(a))}</td><td>{big(a + r[k], "P") if k in r else "미확인"}{bonus}{extra}</td></tr>'
+            bonus = f"<small>보너스 {r[k]:,}</small>" if r[k] else ""
+            tr += f'<tr><th scope="row">{won(a)}</th><td>{won(vat(a))}</td><td>{big(a + r[k], "P")}{bonus}{extra}</td></tr>'
         opt = f' <small>{h(r["option"])}</small>' if r.get("option") else ""
         out += f'<h4>금액권{opt}</h4><table><thead><tr><th scope="col">표시가</th><th scope="col">결제액</th><th scope="col">받는 포인트</th></tr></thead><tbody>{tr}</tbody></table>'
     return (f'<article id="{v["id"]}"><h3 tabindex="-1">{h(v["name"])}</h3><p>결제액은 부가세 10% 포함</p>{out}'
