@@ -19,10 +19,15 @@ def link(url, text):
     return f'<a href="{h(url)}" target="_blank" rel="noopener nofollow">{h(text)}</a>'
 
 
+def go(v, text, cls):
+    """업체로 가는 링크는 모두 to/업체id/ 를 거친다"""
+    return f'<a class="{cls}" href="to/{v["id"]}/" target="_blank" rel="noopener nofollow" aria-label="{h(v["name"])} 사이트 바로가기, 새 창">{text}</a>'
+
+
 def head(r):
     v = V[r["vendor"]]
-    opt = f'<span class="o">{h(r["option"])}</span>' if r.get("option") else ""
-    return f'<th scope="row"><span class="n">{v["no"]}</span><a class="v" href="#{v["id"]}">{h(v["name"])}</a>{opt}</th>'
+    opt = f'{h(r["option"])} · ' if r.get("option") else ""
+    return f'<th scope="row"><span class="n">{v["no"]}</span><a class="v" href="#{v["id"]}">{h(v["name"])}</a><span class="o">{opt}{go(v, "바로가기", "go")}</span></th>'
 
 
 def plus(r, c):
@@ -86,10 +91,10 @@ def detail(v):
             tr = "".join(f'<tr><th scope="row">{t}{plus(r, c)}</th><td>{won(r[c])}</td><td>{big(vat(r[c]), "원")}</td></tr>' for c, t in names.items() if c in r)
             opt = f' <small>{h(r["option"])}</small>' if r.get("option") else ""
             out += f'<h4>{h(g["name"])}{opt}</h4><table><thead><tr><th scope="col">기간</th><th scope="col">표시가</th><th scope="col">결제액</th></tr></thead><tbody>{tr}</tbody></table>'
-    return (f'<article id="{v["id"]}"><h3>{h(v["name"])}</h3><p>결제액은 부가세 10% 포함</p>{out}'
+    return (f'<article id="{v["id"]}"><h3>{h(v["name"])}</h3>{go(v, h(v["name"]) + " 바로가기", "btn")}<p>결제액은 부가세 10% 포함</p>{out}'
             f'<p class="tip">3개월 이상 정액제와 5만원을 넘는 금액권은 업체 사이트에서 직접 확인해 주세요.</p>'
             f'<h4>조건</h4><ul>{"".join(f"<li>{h(n)}</li>" for n in v["notes"])}</ul>'
-            f'<div class="src">{link(v["url"], v["name"] + " 사이트")} {" ".join(link(u, k) for k, u in v["source"].items())}</div></article>')
+            f'<div class="src">{" ".join(link(u, k) for k, u in v["source"].items())}</div></article>')
 
 
 # 업체가 둘 이상일 때만 비교표로 보여 준다
@@ -191,6 +196,23 @@ page = top(S["name"] + " | 웹하드 요금 나열", desc) + f"""<header><div cl
 </body>
 </html>
 """
+for v in V.values():
+    d = ROOT / "to" / v["id"]
+    d.mkdir(parents=True, exist_ok=True)
+    u = h(v["url"])
+    (d / "index.html").write_text(f"""<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>{h(v["name"])}(으)로 이동</title>
+<meta http-equiv="refresh" content="0;url={u}">
+<script>location.replace({json.dumps(v["url"])})</script>
+</head>
+<body><p><a href="{u}" rel="nofollow">{h(v["name"])} 사이트로 이동</a></p></body>
+</html>
+""", "utf-8")
 (ROOT / "index.html").write_text(page, "utf-8")
 (ROOT / "policy.html").write_text(top("이용 안내 및 면책 | " + S["name"], "싸다람의 정보 제공 목적, 요금 기준, 면책 안내입니다.", "policy.html") + f"""<header><div class="w">
 <a class="logo" href="./"><img src="icon.svg" alt="" width="32" height="32">{S["name"]}</a>

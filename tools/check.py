@@ -16,6 +16,12 @@ for f in ROOT.rglob("*"):
     t = f.name.lower() + f.read_text("utf-8", "ignore").lower()
     bad += [f"제외 업체 '{b}' 발견: {f.relative_to(ROOT)}" for b in BANNED if b in t]
 D = json.loads((ROOT / "data/plans.json").read_text("utf-8"))
+for v in D["vendors"]:
+    if v["url"] not in (ROOT / "to" / v["id"] / "index.html").read_text("utf-8"):
+        bad.append(f"바로가기 주소가 다릅니다: {v['id']}")
+extra = {p.name for p in (ROOT / "to").iterdir()} - {v["id"] for v in D["vendors"]}
+if extra:
+    bad.append(f"목록에 없는 바로가기: {extra}")
 src = {v["id"] for v in D["vendors"] if v.get("source")}
 used = {r["vendor"] for g in D["flat"]["groups"] for r in g["rows"]} | {r["vendor"] for r in D["cash"]["rows"]}
 if src != used:
