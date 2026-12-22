@@ -4,7 +4,7 @@
   "vendors": [
     {"id": "bigfile", "name": "빅파일", "url": "https://www.bigfile.co.kr/",
      "source": {"정액제(로그인 → 이용권 충전)": "https://www.bigfile.co.kr/", "금액권(로그인 필요)": "https://www.bigfile.co.kr/cash/cash_filling.php"},
-     "notes": ["정액제 화면에는 부가세 포함 여부가 적혀 있지 않습니다. 결제 화면에서 최종 금액을 확인하세요.", "제휴 콘텐츠·성인 웹툰·웹소설은 정액제에서 빠지고 캐시로만 이용합니다.", "보너스 캐시·포인트·쿠폰은 30일이 지나면 사라집니다.", "금액권의 쿠폰은 10G 쿠폰입니다. 10,000원부터 할인쿠폰 5장도 함께 줍니다."]},
+     "notes": ["제휴 콘텐츠·성인 웹툰·웹소설은 정액제에서 빠지고 캐시로만 이용합니다.", "보너스 캐시·포인트·쿠폰은 30일이 지나면 사라집니다.", "금액권의 쿠폰은 10G 쿠폰입니다. 10,000원부터 할인쿠폰 5장도 함께 줍니다."]},
     {"id": "ssadafile", "name": "싸다파일", "url": "https://ssadafile.com/"},
     {"id": "yesfile", "name": "예스파일", "url": "https://www.yesfile.com/"},
     {"id": "ondisk", "name": "온디스크", "url": "https://new.ondisk.co.kr/"},
@@ -32,12 +32,12 @@
     "cols": [["auto", "매달 자동결제"], ["m1", "1개월"], ["m3", "3개월"], ["m6", "6개월"], ["y1", "1년"]],
     "groups": [
       {"name": "PC + 모바일, 24시간", "rows": [
-        {"vendor": "bigfile", "vat": "none", "auto": 14000, "m1": 16500, "plus": {"auto": "3,000보너스캐시"}},
+        {"vendor": "bigfile", "auto": 14000, "m1": 16500, "plus": {"auto": "3,000보너스캐시"}},
         {"vendor": "wedisk", "auto": 9000, "m1": 12000, "m3": 36000, "m6": 72000},
         {"vendor": "filenori", "auto": 9000, "m1": 12000, "m3": 32000, "m6": 57000, "y1": 100000},
         {"vendor": "filekuki", "auto": 7300, "m1": 10000, "y1": 80000}]},
       {"name": "PC + 모바일, 캐시 포함", "rows": [
-        {"vendor": "bigfile", "vat": "none", "auto": 16500, "plus": {"auto": "10,000보너스캐시"}},
+        {"vendor": "bigfile", "auto": 16500, "plus": {"auto": "10,000보너스캐시"}},
         {"vendor": "wedisk", "auto": 20000, "m1": 20000, "m3": 60000, "m6": 120000,
          "plus": {"auto": "12,000캐시", "m1": "10,000캐시", "m3": "30,000캐시", "m6": "60,000캐시"}},
         {"vendor": "filenori", "auto": 20000, "m1": 20000, "m3": 60000,
@@ -46,7 +46,7 @@
         {"vendor": "wedisk", "auto": 6000, "m1": 8000, "m3": 24000, "m6": 48000},
         {"vendor": "filenori", "auto": 5500, "m1": 8000, "m3": 18000}]},
       {"name": "모바일 전용", "rows": [
-        {"vendor": "bigfile", "vat": "none", "auto": 9900},
+        {"vendor": "bigfile", "auto": 9900},
         {"vendor": "wedisk", "auto": 5500, "m1": 7600},
         {"vendor": "filenori", "auto": 5500, "m1": 7500, "m3": 21500, "y1": 61000}]},
       {"name": "모바일 전용, 캐시 포함", "rows": [

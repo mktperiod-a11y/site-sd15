@@ -22,10 +22,6 @@ def head(r):
     return f'<th scope="row"><span class="n">{v["no"]}</span>{link(v["url"], v["name"])}{opt}</th>'
 
 
-def pay(r, c):
-    return "부가세 표기 없음" if r.get("vat") == "none" else "결제 " + won(vat(r[c]))
-
-
 def plus(r, c):
     p = r.get("plus", {}).get(c)
     return f"<small>+ {h(p)}</small>" if p else ""
@@ -42,7 +38,7 @@ def flat(g):
     rows = ""
     for r in sorted(g["rows"], key=lambda r: V[r["vendor"]]["no"]):
         td = "".join(
-            f'<td data-c="{c}" data-v="{r[c]}"><b>{won(r[c])}</b><small>{pay(r, c)}</small>{plus(r, c)}</td>' if c in r
+            f'<td data-c="{c}" data-v="{r[c]}"><b>{won(r[c])}</b><small>결제 {won(vat(r[c]))}</small>{plus(r, c)}</td>' if c in r
             else f'<td data-c="{c}">{NONE}</td>' for c, _ in cols)
         rows += f"<tr>{head(r)}{td}</tr>\n"
     return (f'<h3>{h(g["name"])}</h3><div class="scroll"><table class="flat pick sort"><thead><tr><th scope="col">업체</th>{th}</tr></thead>'
