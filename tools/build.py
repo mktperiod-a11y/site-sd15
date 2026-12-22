@@ -58,7 +58,7 @@ def cash():
                 td += f'<td data-c="{a}"><b>0P</b></td>'
             else:
                 n = r.get("coupon", {}).get(a)
-                td += f'<td data-c="{a}"><b>{r[a]:,}P</b>{f"<small>{r.get('coupon_text', '또는 쿠폰')} {n}장</small>" if n else ""}</td>'
+                td += f'<td data-c="{a}"><b>{r[a]:,}P</b>{f"<small>{r.get('coupon_text', '또는 쿠폰')} {n:,}{r.get('coupon_unit', '장')}</small>" if n else ""}</td>'
         rows += f"<tr>{head(r)}{td}</tr>\n"
     return f'<div class="scroll"><table class="cash pick"><thead><tr><th scope="col">업체</th>{th}</tr></thead><tbody>\n{rows}</tbody></table></div>'
 
