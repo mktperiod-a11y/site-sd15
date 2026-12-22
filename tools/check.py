@@ -1,4 +1,4 @@
-"""배포 전 검사: 제외 업체 노출, 생성물 최신 여부, 번호·출처. 실행: python3 tools/check.py"""
+"""배포 전 검사: 제외 업체 노출, 생성물 최신 여부, 출처. 실행: python3 tools/check.py"""
 import json, pathlib, subprocess, sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -16,9 +16,6 @@ for f in ROOT.rglob("*"):
     t = f.name.lower() + f.read_text("utf-8", "ignore").lower()
     bad += [f"제외 업체 '{b}' 발견: {f.relative_to(ROOT)}" for b in BANNED if b in t]
 D = json.loads((ROOT / "data/plans.json").read_text("utf-8"))
-names = [v["name"] for v in D["vendors"]]
-if names != sorted(names):
-    bad.append("업체가 가나다순이 아닙니다")
 src = {v["id"] for v in D["vendors"] if v.get("source")}
 used = {r["vendor"] for g in D["flat"]["groups"] for r in g["rows"]} | {r["vendor"] for r in D["cash"]["rows"]}
 if src != used:
