@@ -56,9 +56,8 @@
     name.focus({preventScroll: true});
   };
   for (const t of document.querySelectorAll('.pick')) t.tBodies[0].addEventListener('click', e => {
-    if (e.target.closest('.go')) return;
-    const a = e.target.closest('tr').querySelector('.v');
-    if (e.ctrlKey || e.metaKey || e.shiftKey || String(getSelection())) return;
+    const a = e.target.closest('.v');
+    if (!a || e.ctrlKey || e.metaKey || e.shiftKey) return;
     e.preventDefault();
     pushed = true;
     history.pushState(null, '', a.hash);

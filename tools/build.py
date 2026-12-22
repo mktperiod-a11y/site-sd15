@@ -19,6 +19,9 @@ def link(url, text):
     return f'<a href="{h(url)}" target="_blank" rel="noopener nofollow">{h(text)}</a>'
 
 
+ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 16 16 8M9 8h7v7"/></svg>'
+
+
 def go(v, text, cls):
     """업체로 가는 링크는 모두 to/업체id/ 를 거친다"""
     return f'<a class="{cls}" href="to/{v["id"]}/" target="_blank" rel="noopener nofollow" aria-label="{h(v["name"])} 사이트 바로가기, 새 창">{text}</a>'
@@ -26,8 +29,8 @@ def go(v, text, cls):
 
 def head(r):
     v = V[r["vendor"]]
-    opt = f'{h(r["option"])} · ' if r.get("option") else ""
-    return f'<th scope="row"><span class="n">{v["no"]}</span><a class="v" href="#{v["id"]}">{h(v["name"])}</a><span class="o">{opt}{go(v, "바로가기", "go")}</span></th>'
+    opt = f'<span class="o">{h(r["option"])}</span>' if r.get("option") else ""
+    return f'<th scope="row"><span class="n">{v["no"]}</span><a class="v" href="#{v["id"]}" aria-label="{h(v["name"])} 상세보기">{h(v["name"])}</a>{go(v, ICON, "go")}{opt}</th>'
 
 
 def plus(r, c):

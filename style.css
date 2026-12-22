@@ -26,16 +26,18 @@ table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
 th,td{padding:0 8px;text-align:right;white-space:nowrap;border-top:1px solid var(--line)}
 th:first-child{text-align:left}
 thead th{height:52px;border:0;font-size:14px;font-weight:500;color:var(--soft)}
-.pick tbody tr{height:68px;cursor:pointer}
+.pick tbody tr{height:68px}
 .pick tbody tr:hover{background:#f8f9fa}
 .pick{table-layout:fixed}
-.n{display:inline-block;width:28px;font-size:14px;font-weight:400;color:var(--soft)}
-.v{font-size:16px;font-weight:600;text-decoration:none}
-.v::after{content:"";display:inline-block;width:6px;height:6px;margin:0 0 2px 7px;border:solid #a3a9af;border-width:1.5px 1.5px 0 0;transform:rotate(45deg)}
-tr:hover .v{text-decoration:underline}
-.o{display:block;padding-left:28px;font-size:13px;font-weight:400;line-height:1.3;color:var(--soft)}
-.go{display:inline-block;padding:5px 8px 7px 0;color:var(--mid);text-decoration:underline;text-decoration-color:#c3c8cc}
-.go:hover{color:var(--ink);text-decoration-color:currentColor}
+.n{display:inline-block;vertical-align:middle;width:28px;font-size:14px;font-weight:400;color:var(--soft)}
+.v{display:inline-block;padding:9px 0;font-size:16px;font-weight:600;text-decoration:underline;text-decoration-color:#c3c8cc;vertical-align:middle}
+.v:hover{text-decoration-color:currentColor}
+.o{display:block;margin:-4px 0 6px;padding-left:28px;font-size:13px;font-weight:400;line-height:1.3;color:var(--soft)}
+.go{position:relative;display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;margin-left:8px;border-radius:50%;background:#eceef0;vertical-align:middle}
+.go::after{content:"";position:absolute;inset:-8px -8px -8px -4px}
+.go svg{width:18px;height:18px;fill:none;stroke:var(--mid);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.go:hover{background:var(--ink)}
+.go:hover svg{stroke:#fff}
 .btn{display:block;margin:4px 0 14px;padding:13px;border-radius:12px;background:var(--ink);color:#fff;font-weight:700;text-align:center;text-decoration:none}
 .btn:hover{background:#33373c}
 td b{font-size:21px;line-height:1.25;font-weight:700;letter-spacing:-.025em}
@@ -111,7 +113,8 @@ article p.tip{margin-top:20px;padding-inline:0}
 .js .more:not(:empty){display:block}
 .tabs button,.chips button{font-size:14px;letter-spacing:-.03em}
 th,td{padding-inline:4px}
-.flat th:first-child{width:38%}
+.flat th:first-child{width:42%}
+.flat .go{width:26px;height:26px;margin-left:6px}
 .flat td b{font-size:20px}
 .flat .n{width:22px}
 .flat .o{padding-left:22px;white-space:normal}
@@ -124,4 +127,7 @@ dialog article{padding-top:14px}
 }
 @media(max-width:359px){
 .flat td b{font-size:18px}
+.flat .n{width:19px}
+.flat .v{font-size:15px}
+.flat .go{width:24px;height:24px;margin-left:4px}
 }
