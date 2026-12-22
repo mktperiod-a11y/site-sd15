@@ -19,13 +19,11 @@
     box.addEventListener('click', e => { const b = e.target.closest('button'); if (b) pick(b); });
     pick(box.querySelector(`[data-c="${box.dataset.start}"]`));
   }
-  // 정액제 종류 탭. 그 종류에 없는 기간은 누를 수 없게 한다
-  const tabs = document.querySelector('.tabs'), panes = [...document.querySelectorAll('.g')], cols = document.querySelector('.chips[data-for="table.flat"]');
+  // 정액제 종류 탭
+  const tabs = document.querySelector('.tabs'), panes = [...document.querySelectorAll('.g')];
   const show = i => {
     press(tabs, tabs.children[i]);
     panes.forEach((p, k) => p.classList.toggle('on', k === i));
-    for (const b of cols.children) b.disabled = !panes[i].querySelector(`th[data-c="${b.dataset.c}"]`);
-    if (cols.querySelector('[aria-pressed=true]').disabled) cols.querySelector('button:enabled').click();
   };
   tabs.addEventListener('click', e => { const i = [...tabs.children].indexOf(e.target.closest('button')); if (i >= 0) show(i); });
   show(0);

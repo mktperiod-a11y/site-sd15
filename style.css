@@ -51,7 +51,6 @@ th[aria-sort=descending] button::after{content:"↓"}
 .tabs button[aria-pressed=true]{background:#fff;color:var(--ink);font-weight:700;box-shadow:0 1px 3px #15171a1f}
 .chips button{min-height:44px;padding:0 2px;border:0;border-bottom:2px solid transparent;background:none;font-size:15px;font-weight:500;color:var(--soft);white-space:nowrap}
 .chips button[aria-pressed=true]{border-color:var(--ink);color:var(--ink);font-weight:700}
-.chips button:disabled{color:#c3c8cc;cursor:default}
 .js .g h3,.js .g:not(.on),.more{display:none}
 .more{padding:12px 8px 4px;font-size:14px}
 
@@ -78,7 +77,15 @@ article li{margin-bottom:4px}
 .src a{display:inline-block;padding:8px 12px 8px 0}
 .wait{padding-left:1.1em}
 footer{margin-top:48px;padding:24px 0 40px;font-size:14px;color:var(--soft)}
-footer p{margin:0 0 4px}
+footer p{margin:0 0 6px}
+footer strong{font-weight:600;color:var(--mid)}
+.tip,article p.tip{margin:0;padding:14px 8px 6px;font-size:14px;color:var(--soft);border-top:1px solid var(--line)}
+article p.tip{margin-top:20px;padding-inline:0}
+.policy{max-width:760px;padding-top:44px}
+.policy>p{margin:0;font-size:15px;color:var(--soft)}
+.policy h2{margin:36px 0 8px;font-size:20px}
+.policy ul{margin:0;padding-left:1.1em;color:var(--mid)}
+.policy li{margin-bottom:6px}
 
 /* 넓은 화면: 왼쪽에 제목과 종류, 오른쪽에 표 */
 @media(min-width:1140px){
@@ -88,17 +95,25 @@ footer p{margin:0 0 4px}
 .js .tabs{grid-template-columns:1fr}
 .tabs button{padding:0 14px;text-align:left}
 }
-/* 좁은 화면: 고른 상품 한 열만 */
+/* 좁은 화면: 금액권은 고른 금액 한 열만 */
 @media(max-width:700px){
 .top{padding-top:28px}
 .panel{padding:6px 12px 8px}
-.js .chips{display:grid;grid-template-columns:1.35fr repeat(4,minmax(0,1fr))}
-.js .pick [data-c]:not(.on),.js .pick tr.off{display:none}
+.js .chips{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+.js .cash [data-c]:not(.on),.js .cash tr.off{display:none}
 .js .more:not(:empty){display:block}
 .tabs button,.chips button{font-size:14px;letter-spacing:-.03em}
 th,td{padding-inline:4px}
-td b{font-size:23px}
+.cash td b{font-size:23px}
+.flat th:first-child{width:38%}
+.flat td b{font-size:20px}
+.flat .n{width:22px}
+.flat .o{padding-left:22px;white-space:normal}
+.flat td small{white-space:normal}
 thead th{height:44px}
 dialog{margin:auto 0 0;border-radius:20px 20px 0 0}
 article{padding:22px 18px 28px}
+}
+@media(max-width:359px){
+.flat td b{font-size:18px}
 }

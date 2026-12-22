@@ -5,6 +5,7 @@ from html import escape as h
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 D = json.loads((ROOT / "data/plans.json").read_text("utf-8"))
 V = {v["id"]: dict(v, no=i) for i, v in enumerate(D["vendors"], 1)}
+COLS = [c for c in D["flat"]["cols"] if c[0] in D["flat"]["show"]]  # 화면에 싣는 기간. 나머지는 데이터에만 남는다
 won = lambda n: f"{n:,}원"
 big = lambda n, unit: f"<b>{n:,}<i>{unit}</i></b>"  # 숫자는 크게, 단위는 작게
 vat = lambda n: n * 11 // 10  # 공식 페이지 기준: 표시 금액에 부가세 10%가 더해진다
@@ -35,7 +36,7 @@ def chips(target, cols, start):
 
 
 def flat(g):
-    cols = [c for c in D["flat"]["cols"] if any(c[0] in r for r in g["rows"])]
+    cols = COLS
     th = "".join(f'<th scope="col" data-c="{c}"><button type="button">{t}</button></th>' for c, t in cols)
     full = all(r.get("plus") for r in g["rows"])  # 포인트 포함 상품은 포인트가 핵심이라 표에도 남긴다
     rows = ""
@@ -45,7 +46,7 @@ def flat(g):
             else f'<td data-c="{c}">{NONE}</td>' for c, _ in cols)
         rows += f"<tr>{head(r)}{td}</tr>\n"
     return (f'<div class="g"><h3>{h(g["name"])}</h3><div class="scroll"><table class="flat pick sort"><thead><tr><th scope="col">업체</th>{th}</tr></thead>'
-            f'<tbody>\n{rows}</tbody></table></div><p class="more"></p></div>')
+            f'<tbody>\n{rows}</tbody></table></div></div>')
 
 
 def cash():
@@ -67,7 +68,7 @@ def cash():
 
 def detail(v):
     """업체 하나의 모든 금액과 조건. app.js가 창으로 띄운다"""
-    names = dict(D["flat"]["cols"])
+    names = dict(COLS)
     out = ""
     for g in groups:
         for r in (r for r in g["rows"] if r["vendor"] == v["id"]):
@@ -76,7 +77,7 @@ def detail(v):
             out += f'<h4>{h(g["name"])}{opt}</h4><table><thead><tr><th scope="col">기간</th><th scope="col">표시가</th><th scope="col">결제액</th></tr></thead><tbody>{tr}</tbody></table>'
     for r in (r for r in D["cash"]["rows"] if r["vendor"] == v["id"]):
         tr = ""
-        for a in D["cash"]["amounts"]:
+        for a in (a for a in D["cash"]["amounts"] if a <= D["cash"]["max"]):
             k = str(a)
             if k not in r:
                 continue
@@ -87,6 +88,7 @@ def detail(v):
         opt = f' <small>{h(r["option"])}</small>' if r.get("option") else ""
         out += f'<h4>금액권{opt}</h4><table><thead><tr><th scope="col">표시가</th><th scope="col">결제액</th><th scope="col">받는 포인트</th></tr></thead><tbody>{tr}</tbody></table>'
     return (f'<article id="{v["id"]}"><h3 tabindex="-1">{h(v["name"])}</h3><p>결제액은 부가세 10% 포함</p>{out}'
+            f'<p class="tip">3개월 이상 정액제와 5만원을 넘는 금액권은 업체 사이트에서 직접 확인해 주세요.</p>'
             f'<h4>조건</h4><ul>{"".join(f"<li>{h(n)}</li>" for n in v["notes"])}</ul>'
             f'<div class="src">{link(v["url"], v["name"] + " 사이트")} {" ".join(link(u, k) for k, u in v["source"].items())}</div></article>')
 
@@ -107,25 +109,55 @@ waiting_html = f"""<section id="waiting">
 S = D["site"]
 desc = "웹하드 정액제와 금액권의 공식 요금을 한 표에 나열합니다. 번호는 순위가 아닙니다."
 
-page = f"""<!DOCTYPE html>
+
+
+def top(title, about, path=""):
+    return f"""<!DOCTYPE html>
 <html lang="ko">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>{S["name"]} | 웹하드 요금 나열</title>
-<meta name="description" content="{desc}">
-<link rel="canonical" href="{S["url"]}">
+<title>{title}</title>
+<meta name="description" content="{about}">
+<link rel="canonical" href="{S["url"]}{path}">
 <meta property="og:type" content="website">
-<meta property="og:title" content="{S["name"]} | 웹하드 요금 나열">
-<meta property="og:description" content="{desc}">
-<meta property="og:url" content="{S["url"]}">
+<meta property="og:title" content="{title}">
+<meta property="og:description" content="{about}">
+<meta property="og:url" content="{S["url"]}{path}">
 <meta name="theme-color" content="#ffffff">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<header><div class="w">
+"""
+
+
+FOOT = """<footer><div class="w">
+<p><strong>싸다람은 요금 정보를 모아 보여줄 뿐입니다.</strong> 이용할지, 결제할지는 업체 사이트에서 직접 확인하고 판단해 주세요.</p>
+<p><a href="policy.html">이용 안내 및 면책</a></p>
+</div></footer>
+"""
+POLICY = [
+    ("정보 제공 목적", ["싸다람은 여러 웹하드의 요금을 한곳에 나열하는 정보 제공 사이트입니다. 웹하드를 운영하거나 이용권을 팔지 않으며, 결제와 환불에 관여하지 않습니다.",
+                 "특정 업체를 추천하거나 순위를 매기지 않습니다. 업체 번호는 가나다순입니다."]),
+    ("이용자의 확인과 판단", ["요금과 조건은 업체 사정에 따라 언제든 바뀔 수 있습니다. 결제하기 전에 업체 사이트에서 금액, 자동결제 여부, 해지·환불 조건을 직접 확인해 주세요.",
+                  "어떤 업체를 이용하고 결제할지는 이용자가 스스로 판단하고 결정합니다."]),
+    ("요금을 싣는 기준", [f"{DAY}에 각 업체의 요금 화면에서 확인한 금액입니다. 로그인해야 보이는 화면도 포함됩니다.",
+                 "표시 금액은 부가세 별도이며, 결제액은 부가세 10%를 더해 계산한 값입니다.",
+                 "한시적 행사, 첫 결제 혜택, 대상이 한정된 상품은 뺐습니다. 그래서 업체 화면의 금액이나 포인트와 다를 수 있습니다.",
+                 "정액제는 자동결제와 1개월, 금액권은 5만원까지만 싣습니다. 그 밖의 상품은 업체 사이트에서 확인해 주세요.",
+                 "‘추정’이라고 적은 값은 일반 회원 화면을 확인하지 못해 계산으로 짐작한 것입니다."]),
+    ("책임의 한계", ["정확하게 옮기려고 노력하지만, 정보의 정확성·완전성·최신성을 보증하지 않습니다.",
+               "이 사이트의 정보를 바탕으로 한 결정이나 업체와의 거래에서 생긴 손해는, 법령에 따라 책임이 인정되는 경우를 제외하고 책임지지 않습니다. 결제·환불·서비스 문의는 해당 업체에 해 주세요."]),
+    ("외부 링크와 콘텐츠", ["업체 사이트로 연결되는 링크가 있습니다. 연결된 사이트의 내용과 운영은 각 업체의 책임입니다.",
+                  "웹하드의 콘텐츠를 제공하거나 보증하지 않습니다. 저작권을 지켜 이용해 주세요.",
+                  "업체 이름과 상표의 권리는 각 소유자에게 있습니다."]),
+    ("개인정보", ["회원가입이나 입력란이 없고, 싸다람이 직접 개인정보를 수집하거나 쿠키를 쓰지 않습니다.",
+             "사이트는 GitHub Pages에서 제공되고 글꼴은 jsDelivr에서 불러옵니다. 접속할 때 IP 주소 같은 접속 정보가 두 서비스에 전달될 수 있습니다."]),
+]
+policy = "".join(f"<h2>{t}</h2><ul>{''.join(f'<li>{x}</li>' for x in xs)}</ul>" for t, xs in POLICY)
+page = top(S["name"] + " | 웹하드 요금 나열", desc) + f"""<header><div class="w">
 <a class="logo" href="./"><img src="icon.svg" alt="" width="32" height="32">{S["name"]}</a>
 <nav aria-label="바로 가기"><a href="#flat">정액제</a><a href="#cash">금액권</a></nav>
 </div></header>
@@ -137,8 +169,8 @@ page = f"""<!DOCTYPE html>
 <p>부가세 별도. 업체를 누르면 상세가 열립니다.</p>
 <div class="tabs" role="group" aria-label="정액제 종류">{tabs}</div></div>
 <div class="panel">
-{chips("table.flat", D["flat"]["cols"], "auto")}
 {"".join(flat(g) for g in groups)}
+<p class="tip">3개월 이상 상품은 업체 사이트에서 직접 확인해 주세요.</p>
 </div>
 </section>
 <section id="cash">
@@ -154,14 +186,22 @@ page = f"""<!DOCTYPE html>
 {terms}
 </section>
 {waiting_html}</main>
-<footer><div class="w">
-<p>요금은 바뀔 수 있으니 결제 화면에서 다시 확인하세요.</p>
-<p>{S["name"]}은 웹하드를 운영하거나 콘텐츠를 제공하지 않습니다.</p>
-</div></footer>
-<dialog aria-label="업체 상세"><button type="button" class="close">닫기</button><div></div></dialog>
+{FOOT}<dialog aria-label="업체 상세"><button type="button" class="close">닫기</button><div></div></dialog>
 <script src="app.js"></script>
 </body>
 </html>
 """
 (ROOT / "index.html").write_text(page, "utf-8")
+(ROOT / "policy.html").write_text(top("이용 안내 및 면책 | " + S["name"], "싸다람의 정보 제공 목적, 요금 기준, 면책 안내입니다.", "policy.html") + f"""<header><div class="w">
+<a class="logo" href="./"><img src="icon.svg" alt="" width="32" height="32">{S["name"]}</a>
+<nav aria-label="바로 가기"><a href="./#flat">정액제</a><a href="./#cash">금액권</a></nav>
+</div></header>
+<main class="w policy">
+<h1>이용 안내 및 면책</h1>
+<p>{DAY} 기준</p>
+{policy}
+</main>
+{FOOT}</body>
+</html>
+""", "utf-8")
 print(f"index.html: 요금 {len(priced)}곳, 미확인 {len(waiting)}곳")

@@ -5,10 +5,11 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 BANNED = ("미투디스크 파일캐스트 파일이즈 애플파일 스마트파일 피디팝 꿀파일 티플 "
           "me2disk filecast fileis applefile smartfile pdpop ggulfile tple").split()  # 도메인은 영문 id에 포함된다
 bad = []
-old = (ROOT / "index.html").read_text("utf-8")
+PAGES = ["index.html", "policy.html"]
+old = [(ROOT / p).read_text("utf-8") for p in PAGES]
 subprocess.run([sys.executable, str(ROOT / "tools/build.py")], check=True)
-if old != (ROOT / "index.html").read_text("utf-8"):
-    bad.append("index.html이 데이터보다 오래됐습니다(방금 다시 만들었습니다)")
+if old != [(ROOT / p).read_text("utf-8") for p in PAGES]:
+    bad.append("화면 파일이 데이터보다 오래됐습니다(방금 다시 만들었습니다)")
 for f in ROOT.rglob("*"):
     if not f.is_file() or ".git" in f.relative_to(ROOT).parts or f.name == "check.py" or f.suffix == ".pyc":
         continue
