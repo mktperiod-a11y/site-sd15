@@ -61,7 +61,7 @@ def cash():
             if k not in r:
                 td += f'<td data-c="{k}">{NONE}</td>'
             else:
-                td += f'<td data-c="{k}" data-v="{r[k]}">{big(a, r.get("unit", "P"))}<small class="bonus">보너스 {f"{r[k]:,}P" if r[k] else r.get("zero", "없음")}</small></td>'
+                td += f'<td data-c="{k}" data-v="{r[k]}">{big(a, r.get("unit", "P"))}<small>보너스 {f"{r[k]:,}P" if r[k] else r.get("zero", "없음")}</small></td>'
         rows += f"<tr>{head(r)}{td}</tr>\n"
     return f'<div class="scroll"><table class="cash pick sort" data-desc><thead><tr><th scope="col">업체</th>{th}</tr></thead><tbody>\n{rows}</tbody></table></div><p class="more"></p>'
 
