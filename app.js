@@ -1,15 +1,34 @@
 {
   document.documentElement.classList.add('js');
-  // 휴대폰: 고른 열 하나만 보여 준다
+  const press = (box, on) => { for (const b of box.children) b.setAttribute('aria-pressed', b === on); };
+  // 좁은 화면: 고른 열만 보이고, 그 상품이 없는 업체는 숨긴다(style.css의 .on/.off)
   for (const box of document.querySelectorAll('.chips')) {
-    const tables = document.querySelectorAll(box.dataset.for);
-    const pick = c => {
-      for (const b of box.children) b.setAttribute('aria-pressed', b.dataset.c === c);
-      for (const t of tables) for (const e of t.querySelectorAll('[data-c]')) e.classList.toggle('on', e.dataset.c === c);
+    const pick = b => {
+      const c = b.dataset.c;
+      press(box, b);
+      for (const t of document.querySelectorAll(box.dataset.for)) {
+        for (const e of t.querySelectorAll('[data-c]')) e.classList.toggle('on', e.dataset.c === c);
+        let n = 0;
+        for (const r of t.tBodies[0].rows) {
+          const off = !r.querySelector(`[data-c="${c}"][data-v]`);
+          r.classList.toggle('off', off); n += off;
+        }
+        t.parentElement.nextElementSibling.textContent = n ? `${n}곳은 확인된 ${b.textContent} 상품 없음` : '';
+      }
     };
-    box.addEventListener('click', e => { const b = e.target.closest('button'); if (b) pick(b.dataset.c); });
-    pick(box.dataset.start);
+    box.addEventListener('click', e => { const b = e.target.closest('button'); if (b) pick(b); });
+    pick(box.querySelector(`[data-c="${box.dataset.start}"]`));
   }
+  // 정액제 종류 탭. 그 종류에 없는 기간은 누를 수 없게 한다
+  const tabs = document.querySelector('.tabs'), panes = [...document.querySelectorAll('.g')], cols = document.querySelector('.chips[data-for="table.flat"]');
+  const show = i => {
+    press(tabs, tabs.children[i]);
+    panes.forEach((p, k) => p.classList.toggle('on', k === i));
+    for (const b of cols.children) b.disabled = !panes[i].querySelector(`th[data-c="${b.dataset.c}"]`);
+    if (cols.querySelector('[aria-pressed=true]').disabled) cols.querySelector('button:enabled').click();
+  };
+  tabs.addEventListener('click', e => { const i = [...tabs.children].indexOf(e.target.closest('button')); if (i >= 0) show(i); });
+  show(0);
   // 열 제목: 누르면 금액 낮은 순, 다시 누르면 원래 순서. 값이 없는 줄은 뒤로.
   for (const t of document.querySelectorAll('table.sort')) {
     const body = t.tBodies[0], first = [...body.rows];
