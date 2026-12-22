@@ -162,7 +162,7 @@ page = top(S["name"] + " | 웹하드 요금 나열", desc) + f"""<header><div cl
 <nav aria-label="바로 가기"><a href="#cash">금액권</a><a href="#flat">정액제</a></nav>
 </div></header>
 <div class="w top"><h1>웹하드 {len(V)}곳 요금</h1>
-<p>가나다순, 순위 아님 · {DAY} 공식 페이지 확인</p></div>
+<p>공식페이지 기준</p></div>
 <main class="w">
 <section id="cash">
 <div class="side"><h2>금액권</h2>
