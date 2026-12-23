@@ -42,6 +42,8 @@ thead th{height:52px;border:0;font-size:14px;font-weight:500;color:var(--soft)}
 .btn:hover{background:#33373c}
 td b{font-size:21px;line-height:1.25;font-weight:700;letter-spacing:-.025em}
 .cash td b{font-weight:600}
+.pick .v{color:#000}
+.pick td b{color:#40454c}
 td b i{margin-left:1px;font-size:.68em;font-style:normal;font-weight:500;color:var(--mid);letter-spacing:0}
 td small{display:block;font-size:13px;line-height:1.35;color:var(--soft)}
 .x{color:#c3c8cc}
