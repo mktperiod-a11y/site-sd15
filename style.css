@@ -82,7 +82,7 @@ article thead th{height:auto;padding:6px 0;font-size:13px}
 article tbody th{font-size:15px;font-weight:500}
 article th small{display:block;font-size:13px;font-weight:400;color:var(--soft)}
 article td{font-size:15px;color:var(--soft)}
-article td b{font-size:19px;color:var(--ink)}
+article td b{font-size:19px;color:#40454c}
 article ul{margin:8px 0 16px;padding-left:1.1em;font-size:15px;color:var(--mid)}
 article li{margin-bottom:4px}
 .src{font-size:14px}
