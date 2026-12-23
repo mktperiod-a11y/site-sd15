@@ -46,6 +46,7 @@ td b{font-size:21px;line-height:1.25;font-weight:700;letter-spacing:-.025em}
 .pick td b{color:#40454c}
 td b i{margin-left:1px;font-size:.68em;font-style:normal;font-weight:500;color:var(--mid);letter-spacing:0}
 td small{display:block;font-size:13px;line-height:1.35;color:var(--soft)}
+.cash td small{font-size:12px}
 .x{color:#c3c8cc}
 th button{min-height:44px;padding:0;border:0;background:none}
 th button::after{content:"↕";margin-left:4px;color:#a3a9af}
