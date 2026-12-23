@@ -169,7 +169,7 @@ POLICY = [
 policy = "".join(f"<h2>{t}</h2><ul>{''.join(f'<li>{x}</li>' for x in xs)}</ul>" for t, xs in POLICY)
 page = top(S["name"] + " | 웹하드 요금 나열", desc) + f"""<header><div class="w">
 <a class="logo" href="./"><img src="icon.svg" alt="" width="32" height="32">{S["name"]}</a>
-<nav aria-label="바로 가기"><a href="#cash">금액권</a><a href="#flat">정액제</a></nav>
+<nav aria-label="바로 가기"><a href="#cash">금액권</a><a href="#flat">정액제</a><a class="info" href="policy.html">이용 안내</a></nav>
 </div></header>
 <div class="w top"><h1>웹하드 {len(V)}곳 요금</h1>
 <p>공식페이지 기준</p></div>
@@ -222,7 +222,7 @@ for v in V.values():
 (ROOT / "index.html").write_text(page, "utf-8")
 (ROOT / "policy.html").write_text(top("이용 안내 및 면책 | " + S["name"], "싸다람의 정보 제공 목적, 요금 기준, 면책 안내입니다.", "policy.html") + f"""<header><div class="w">
 <a class="logo" href="./"><img src="icon.svg" alt="" width="32" height="32">{S["name"]}</a>
-<nav aria-label="바로 가기"><a href="./#cash">금액권</a><a href="./#flat">정액제</a></nav>
+<nav aria-label="바로 가기"><a href="./#cash">금액권</a><a href="./#flat">정액제</a><a class="info" href="policy.html" aria-current="page">이용 안내</a></nav>
 </div></header>
 <main class="w policy">
 <h1>이용 안내 및 면책</h1>

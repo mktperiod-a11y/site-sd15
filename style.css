@@ -11,9 +11,11 @@ header{position:sticky;top:0;z-index:2;background:#fff;border-bottom:1px solid v
 header .w{display:flex;align-items:center;justify-content:space-between;height:56px}
 .logo{display:inline-flex;align-items:center;gap:6px;font-size:19px;font-weight:800;text-decoration:none}
 .logo img{width:28px;height:28px}
-nav{display:flex;gap:20px}
+nav{display:flex;align-items:center;gap:20px}
 nav a{padding:10px 0;font-weight:600;color:var(--mid);text-decoration:none}
 nav a:hover{color:var(--ink)}
+nav .info{padding:12px 0;font-size:13px;font-weight:400;color:var(--soft)}
+nav .info:hover,nav .info[aria-current]{color:var(--ink)}
 .top{padding-top:44px;padding-bottom:4px}
 h1{margin:0 0 8px;font-size:clamp(30px,4.4vw,44px);line-height:1.2;font-weight:800;letter-spacing:-.035em}
 .top p,.side p,.more{margin:0;color:var(--soft);font-size:15px}
