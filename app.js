@@ -38,7 +38,7 @@
       const th = b.parentElement, on = th.getAttribute('aria-sort') !== order;
       for (const h of t.tHead.rows[0].cells) h.removeAttribute('aria-sort');
       if (on) th.setAttribute('aria-sort', order);
-      t.querySelector('.by').textContent = on ? (dir < 0 ? '보너스 많은 순' : '낮은 가격순') : '';
+      t.querySelector('.by').textContent = on ? (dir < 0 ? '보너스 순' : '낮은 가격순') : '';
       const v = r => +(r.cells[th.cellIndex].dataset.v || dir * Infinity);
       body.append(...(on ? [...first].sort((a, z) => v(a) === v(z) ? 0 : dir * (v(a) - v(z))) : first));
     });
