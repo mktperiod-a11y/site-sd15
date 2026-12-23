@@ -5,7 +5,7 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 BANNED = ("미투디스크 파일캐스트 파일이즈 애플파일 스마트파일 피디팝 꿀파일 티플 "
           "me2disk filecast fileis applefile smartfile pdpop ggulfile tple").split()  # 도메인은 영문 id에 포함된다
 bad = []
-PAGES = ["index.html", "policy.html"]
+PAGES = ["index.html", "policy.html", "404.html"]
 old = [(ROOT / p).read_text("utf-8") for p in PAGES]
 subprocess.run([sys.executable, str(ROOT / "tools/build.py")], check=True)
 if old != [(ROOT / p).read_text("utf-8") for p in PAGES]:

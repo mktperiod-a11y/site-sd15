@@ -232,4 +232,19 @@ for v in V.values():
 {FOOT}</body>
 </html>
 """, "utf-8")
+# 없는 주소는 깊이가 제각각이라 base로 싸다람 주소를 고정한다
+lost = top("페이지를 찾을 수 없습니다 | " + S["name"], "주소가 바뀌었거나 잘못 입력되었습니다.")
+lost = lost.replace(f'<link rel="canonical" href="{S["url"]}">', f'<base href="{S["url"]}">\n<meta name="robots" content="noindex">')
+(ROOT / "404.html").write_text(lost + f"""<header><div class="w">
+<a class="logo" href="./"><img src="icon.svg" alt="" width="32" height="32">{S["name"]}</a>
+<nav aria-label="바로 가기"><a href="./#cash">금액권</a><a href="./#flat">정액제</a><a class="info" href="policy.html">이용 안내</a></nav>
+</div></header>
+<main class="w lost">
+<h1>페이지를 찾을 수 없습니다</h1>
+<p>주소가 바뀌었거나 잘못 입력되었습니다.</p>
+<a class="btn" href="./">요금표 보기</a>
+</main>
+</body>
+</html>
+""", "utf-8")
 print(f"index.html: 요금 {len(priced)}곳, 미확인 {len(waiting)}곳")

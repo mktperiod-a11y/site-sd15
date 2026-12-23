@@ -106,6 +106,9 @@ article p.tip{margin-top:20px;padding-inline:0}
 .policy h2{margin:36px 0 8px;font-size:20px}
 .policy ul{margin:0;padding-left:1.1em;color:var(--mid)}
 .policy li{margin-bottom:6px}
+.lost{padding-top:72px}
+.lost p{margin:0;color:var(--soft)}
+.lost .btn{max-width:240px;margin-top:28px}
 
 /* 넓은 화면: 왼쪽에 제목과 종류, 오른쪽에 표 */
 @media(min-width:1140px){
