@@ -189,7 +189,7 @@ page = top(S["name"] + " | 웹하드 요금 나열", desc) + f"""<header><div cl
 <div class="tabs" role="group" aria-label="정액제 종류">{tabs}</div></div>
 <div class="panel">
 {"".join(flat(g) for g in groups)}
-<p class="tip">부가세는 별도입니다. 3개월 이상 상품은 업체 사이트에서 직접 확인해 주세요.</p>
+<p class="tip">3개월 이상 상품은 업체 사이트에서 직접 확인해 주세요. 부가세는 별도입니다.</p>
 </div>
 </section>
 <section id="detail">
