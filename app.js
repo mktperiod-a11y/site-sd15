@@ -13,6 +13,8 @@
           const off = !r.querySelector(`[data-c="${c}"][data-v]`);
           r.classList.toggle('off', off); n += off;
         }
+        // 정렬해 둔 채 금액을 바꾸면 새 금액 기준으로 다시 정렬한다
+        if (t.querySelector('[aria-sort]') && !t.querySelector(`th[data-c="${c}"][aria-sort]`)) t.querySelector(`th[data-c="${c}"] button`).click();
         t.parentElement.nextElementSibling.textContent = n ? `${n}곳은 확인된 ${b.textContent} 상품 없음` : '';
       }
     };
@@ -36,6 +38,7 @@
       const th = b.parentElement, on = th.getAttribute('aria-sort') !== order;
       for (const h of t.tHead.rows[0].cells) h.removeAttribute('aria-sort');
       if (on) th.setAttribute('aria-sort', order);
+      t.querySelector('.by').textContent = on ? (dir < 0 ? '보너스 많은 순' : '낮은 가격순') : '';
       const v = r => +(r.cells[th.cellIndex].dataset.v || dir * Infinity);
       body.append(...(on ? [...first].sort((a, z) => v(a) === v(z) ? 0 : dir * (v(a) - v(z))) : first));
     });

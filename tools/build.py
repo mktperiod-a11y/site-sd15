@@ -53,7 +53,7 @@ def flat(g):
             f'<td data-c="{c}" data-v="{r[c]}">{big(r[c], "원")}{plus(r, c) if full else ""}</td>' if c in r
             else f'<td data-c="{c}">{NONE}</td>' for c, _ in cols)
         rows += f"<tr>{head(r)}{td}</tr>\n"
-    return (f'<div class="g"><h3>{h(g["name"])}</h3><div class="scroll"><table class="flat pick sort"><thead><tr><th scope="col">업체</th>{th}</tr></thead>'
+    return (f'<div class="g"><h3>{h(g["name"])}</h3><div class="scroll"><table class="flat pick sort"><thead><tr><th scope="col">업체<span class="by" aria-live="polite"></span></th>{th}</tr></thead>'
             f'<tbody>\n{rows}</tbody></table></div></div>')
 
 
@@ -71,7 +71,7 @@ def cash():
             else:
                 td += f'<td data-c="{k}" data-v="{r[k]}">{big(a, r.get("unit", "P"))}<small>보너스 {f"{r[k]:,}P" if r[k] else r.get("zero", "없음")}</small></td>'
         rows += f"<tr>{head(r)}{td}</tr>\n"
-    return f'<div class="scroll"><table class="cash pick sort" data-desc><thead><tr><th scope="col">업체</th>{th}</tr></thead><tbody>\n{rows}</tbody></table></div><p class="more"></p>'
+    return f'<div class="scroll"><table class="cash pick sort" data-desc><thead><tr><th scope="col">업체<span class="by" aria-live="polite"></span></th>{th}</tr></thead><tbody>\n{rows}</tbody></table></div><p class="more"></p>'
 
 
 def detail(v):
@@ -86,14 +86,14 @@ def detail(v):
                 continue
             n = r.get("coupon", {}).get(k)
             extra = f"<small>{h(r.get('coupon_text', '또는 쿠폰'))} {n:,}{r.get('coupon_unit', '장')}</small>" if n else ""
-            tr += f'<tr><th scope="row">{a:,}{r.get("unit", "P")}</th><td>{won(vat(a))}</td><td>{big(r[k], "P") if r[k] else r.get("zero", "없음")}{extra}</td></tr>'
+            tr += f'<tr><th scope="row">{a:,}{r.get("unit", "P")}</th><td>{won(vat(a))}</td><td>{f"{r[k]:,}P" if r[k] else r.get("zero", "없음")}{extra}</td></tr>'
         opt = f' <small>{h(r["option"])}</small>' if r.get("option") else ""
-        out += f'<h4>금액권{opt}</h4><table><thead><tr><th scope="col">충전</th><th scope="col">결제액</th><th scope="col">보너스 포인트</th></tr></thead><tbody>{tr}</tbody></table>'
+        out += f'<h4>금액권{opt}</h4><table class="c"><thead><tr><th scope="col">충전</th><th scope="col">결제액</th><th scope="col">보너스 포인트</th></tr></thead><tbody>{tr}</tbody></table>'
     for g in groups:
         for r in (r for r in g["rows"] if r["vendor"] == v["id"]):
-            tr = "".join(f'<tr><th scope="row">{t}{plus(r, c)}</th><td>{won(r[c])}</td><td>{big(vat(r[c]), "원")}</td></tr>' for c, t in names.items() if c in r)
+            tr = "".join(f'<tr><th scope="row">{t}{plus(r, c)}</th><td>{won(vat(r[c]))}</td><td>{big(r[c], "원")}</td></tr>' for c, t in names.items() if c in r)
             opt = f' <small>{h(r["option"])}</small>' if r.get("option") else ""
-            out += f'<h4>{h(g["name"])}{opt}</h4><table><thead><tr><th scope="col">기간</th><th scope="col">표시가</th><th scope="col">결제액</th></tr></thead><tbody>{tr}</tbody></table>'
+            out += f'<h4>{h(g["name"])}{opt}</h4><table><thead><tr><th scope="col">기간</th><th scope="col">결제액</th><th scope="col">요금</th></tr></thead><tbody>{tr}</tbody></table>'
     return (f'<article id="{v["id"]}"><h3>{h(v["name"])}</h3>{go(v, h(v["name"]) + " 바로가기", "btn")}<p>결제액은 부가세 10% 포함</p>{out}'
             f'<p class="tip">3개월 이상 정액제와 5만원을 넘는 금액권은 업체 사이트에서 직접 확인해 주세요.</p>'
             f'<h4>조건</h4><ul>{"".join(f"<li>{h(n)}</li>" for n in v["notes"])}</ul>'
@@ -132,7 +132,12 @@ def top(title, about, path=""):
 <meta property="og:description" content="{about}">
 <meta property="og:url" content="{S["url"]}{path}">
 <meta name="theme-color" content="#ffffff">
+<meta property="og:image" content="{S["url"]}og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="touch.png">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="stylesheet" href="style.css">
 </head>

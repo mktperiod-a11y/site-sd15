@@ -53,6 +53,9 @@ th button:hover,th[aria-sort] button{color:var(--ink);font-weight:700}
 th[aria-sort] button::after{content:"↑";color:var(--ink)}
 th[aria-sort=descending] button::after{content:"↓"}
 
+.by:not(:empty)::before{content:" · "}
+.by{color:var(--ink);font-weight:600;letter-spacing:-.03em}
+
 .tabs,.chips{display:none}
 .js .tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));max-width:520px;margin-top:14px;padding:4px;border-radius:12px;background:#e6e8ea}
 .tabs button{min-height:44px;padding:0 2px;border:0;border-radius:9px;background:none;font-size:15px;font-weight:500;color:var(--mid);white-space:nowrap}
@@ -83,6 +86,7 @@ article tbody th{font-size:15px;font-weight:500}
 article th small{display:block;font-size:13px;font-weight:400;color:var(--soft)}
 article td{font-size:15px;color:var(--soft)}
 article td b{font-size:19px;color:#40454c}
+article .c tbody th{font-size:17px;font-weight:600;color:#40454c}
 article ul{margin:8px 0 16px;padding-left:1.1em;font-size:15px;color:var(--mid)}
 article li{margin-bottom:4px}
 .src{font-size:14px}
